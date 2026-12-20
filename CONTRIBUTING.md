@@ -81,9 +81,23 @@ Use the [private vulnerability reporting form](https://github.com/tkemmerling/si
 
 ## Updating dependencies
 
-When updating dependencies, review the Python constraints in [tools/requirements.txt](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). Refresh the lockfile with `npm.cmd install --prefix tools --package-lock-only --ignore-scripts` after editing the manifest. Keep the decode-uri-component override until the interpreter dependency tree resolves to a patched version on its own. Reinstall in a clean checkout and rerun the checks.
+When updating dependencies, review the Python constraints in [tools/requirements.txt](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). Refresh the lockfile with `npm.cmd install --prefix tools --package-lock-only --ignore-scripts` after editing the npm manifest. For every dependency update, [install the tools](docs/installation.md#set-up-the-tools) in a clean checkout, run the [offline checks](README.md#local-checks) and require both CI checks, including the dependency audits, to pass.
 
 Dependabot checks Python, npm and GitHub Actions weekly. Keep the Python pins compatible with the [direct requirements](requirements.txt). Check related AWS SDK pins together. Review the versions of pip-audit, Actionlint and Gitleaks in the [workflow](.github/workflows/ci.yml) separately. Verify upstream checksums before updating scanner downloads.
+
+### Why the preview keeps five deprecated npm packages
+
+The [pinned tools](tools/package.json) pass the offline checks with the current lockfile. Both tools below still use deprecated packages indirectly. Keep the warnings visible so contributors can spot new ones. Forcing replacements just to silence npm could change file matching or workspace comparisons.
+
+- `@rokucommunity/brs` uses `nanomatch`, which pulls in `snapdragon`. That brings in `source-map-resolve` and its dependencies `source-map-url`, `resolve-url` and `urix`. These last four packages account for four warnings.
+- BrighterScript uses `lodash.isequal` to compare workspace configurations in its language server. This accounts for the fifth warning.
+
+**Keep the `decode-uri-component` override at `0.5.1`.** The locked `source-map-resolve` requests `^0.2.0`, which excludes the fix for [GHSA-qr28-fpjm-wq7f](https://github.com/advisories/GHSA-qr28-fpjm-wq7f). Remove the override only after verifying that the dependency disappears or every copy resolves to a patched version without it.
+
+Before replacing either tool or changing the override, review the lockfile diff and [third-party notices](THIRD_PARTY_NOTICES.md). Check the behavior affected by the proposed change.
+
+- For a replacement matcher, test synthetic filenames covering case, duplicates, wildcards and leading `!`.
+- For an equality change, verify that the language server detects changed workspace settings and ignores unchanged ones.
 
 ## Before submitting
 
