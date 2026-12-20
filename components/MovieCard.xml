@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="MovieCard" extends="Group">
+    <script type="text/brightscript" uri="pkg:/components/MovieCard.brs" />
+    <children>
+        <Rectangle id="frame" translation="[-3,-3]" width="154" height="228" color="0x78F4D0FF" visible="false" />
+        <Rectangle width="148" height="222" color="0x1C2C42FF" />
+        <Label id="fallback" translation="[9,10]" width="130" height="163" wrap="true" numLines="5" horizAlign="center" font="font:SmallBoldSystemFont" />
+        <Group clippingRect="[0,0,148,269]">
+            <Poster id="cover" width="740" height="807" loadDisplayMode="scaleToFit" />
+        </Group>
+        <Rectangle id="underline" translation="[0,222]" width="148" height="3" color="0x78F4D0FF" visible="false" />
+        <Poster id="voteBadge" width="25" height="25" visible="false" />
+        <Group id="badge">
+            <Rectangle translation="[0,186]" width="148" height="36" color="0x081424F0" />
+            <Label id="state" translation="[0,186]" width="148" height="36" horizAlign="center" color="0x91F5D9FF" font="font:SmallBoldSystemFont" />
+        </Group>
+    </children>
+</component>

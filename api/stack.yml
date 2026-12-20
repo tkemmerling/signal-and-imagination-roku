@@ -1,0 +1,108 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Roku movie catalog and playback authorization
+Parameters:
+  MetadataMode:
+    Type: String
+    Default: 'off'
+    AllowedValues: ['off', 'tmdb', 'owned']
+  MovieBucket:
+    Type: String
+  DeviceTokenHash:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[a-f0-9]{64}'
+Resources:
+  MovieApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Ref AWS::StackName
+      ProtocolType: HTTP
+  MovieStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref MovieApi
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 5
+  MovieLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 14
+  MovieRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: MovieReads
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${MovieBucket}'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${MovieBucket}/*'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt MovieLogs.Arn
+  MovieFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Handler: index.handler
+      Runtime: python3.12
+      Role: !GetAtt MovieRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          METADATA_MODE: !Ref MetadataMode
+          MOVIE_BUCKET: !Ref MovieBucket
+          DEVICE_TOKEN_SHA256: !Ref DeviceTokenHash
+      Code:
+        ZipFile: MOVIE_HANDLER_SOURCE
+  MovieIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref MovieApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt MovieFunction.Arn
+      PayloadFormatVersion: '2.0'
+  ListRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref MovieApi
+      RouteKey: GET /movies
+      Target: !Sub 'integrations/${MovieIntegration}'
+  PlayRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref MovieApi
+      RouteKey: POST /play
+      Target: !Sub 'integrations/${MovieIntegration}'
+  ListPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref MovieFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${MovieApi}/*/GET/movies'
+  PlayPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref MovieFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${MovieApi}/*/POST/play'
+Outputs:
+  ApiUrl:
+    Value: !GetAtt MovieApi.ApiEndpoint

@@ -1,0 +1,53 @@
+# Local state, credentials and device configuration
+.local/
+pin.txt
+dev-password.txt
+*.dpapi
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+.aws/
+api-url.txt
+device.json
+backdrop-levels.json
+credentials
+secrets.json
+*-token.txt
+
+# Packages, captures and generated data
+*.zip
+*.pkg
+*.mp4
+*.mkv
+*.m4v
+*.log
+/captures/
+/screenshots/
+/reports/
+/tmdb/
+overrides.json
+/dist/
+/out/
+/build/
+
+# Local tools and caches
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+/config.json
+/deployment.json
+/initial-import.patch
+
+# Operator-supplied attribution mark for local packaging only
+/images/tmdb.png

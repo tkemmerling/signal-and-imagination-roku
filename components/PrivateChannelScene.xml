@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="PrivateChannelScene" extends="Scene">
+    <script type="text/brightscript" uri="pkg:/components/PrivateChannelScene.brs" />
+    <script type="text/brightscript" uri="pkg:/components/MovieProgress.brs" />
+    <script type="text/brightscript" uri="pkg:/components/VideoRatings.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Home.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x090F19FF" />
+        <Group id="home" visible="false" focusable="true">
+            <Poster id="hero" width="1280" height="720" loadWidth="1280" loadHeight="720" loadDisplayMode="scaleToZoom" />
+            <Group id="shelves">
+                <Rectangle width="1280" height="720" color="0x090F199E" />
+                <Poster uri="pkg:/images/backdrop-fade.png" width="1280" height="720" opacity="0.43" />
+                <!-- Match the flow-v2 JPEG background across all reflection heights. -->
+                <Poster uri="pkg:/images/rail-fade.png" translation="[0,216]" width="1280" height="432" />
+                <Label id="title" translation="[64,490]" width="1152" height="44" horizAlign="center" font="font:LargeBoldSystemFont" />
+                <Group translation="[96,534]" clippingRect="[0,0,1088,128]">
+                    <Label id="overview" width="1088" horizAlign="center" vertAlign="top" wrap="true" font="font:SmallSystemFont" color="0xE0E6F0FF" />
+                </Group>
+                <Label id="summaryFacts" translation="[64,670]" width="1152" height="32" horizAlign="center" font="font:SmallBoldSystemFont" color="0x8BEFD4FF" />
+                <Rectangle id="collectionFocus" translation="[440,20]" width="400" height="44" color="0x78F4D0FF" visible="false" />
+                <Label id="rowName" vertAlign="center" horizAlign="center" translation="[440,20]" width="400" height="44" font="font:MediumBoldSystemFont" />
+                <Rectangle translation="[54,72]" width="1172" height="50" color="0x0B1627ED" />
+                <Rectangle id="letterFocus" height="42" color="0x78F4D0FF" />
+                <Group id="letters" translation="[62,76]" />
+                <Group id="rail" clippingRect="[0,126,1280,363]" />
+                <Group id="turnClock" />
+                <Animation id="turn" duration="0.28" easeFunction="linear">
+                    <FloatFieldInterpolator fieldToInterp="turnClock.opacity" key="[0,1]" keyValue="[0,1]" />
+                </Animation>
+                <Label id="empty" translation="[66,247]" width="1148" height="80" horizAlign="center" color="0xBAC9DCFF" />
+            </Group>
+            <Group id="details" visible="false">
+                <Poster id="detailShade" uri="pkg:/images/detail-shade.png" width="1280" height="720" />
+                <Label id="detailTitle" translation="[64,32]" scale="[1.3,1.3]" scaleRotateCenter="[0,0]" width="606" height="80" vertAlign="bottom" wrap="true" numLines="2" font="font:LargeBoldSystemFont" />
+                <Group id="rating" translation="[64,145]">
+                    <Poster uri="pkg:/images/detail-star.png" translation="[0,2]" width="24" height="24" />
+                    <Label id="score" translation="[32,0]" width="98" color="0xFFD061FF" font="font:SmallBoldSystemFont" />
+                </Group>
+                <Label id="facts" translation="[64,145]" width="635" height="32" font="font:SmallBoldSystemFont" color="0xE0E6F0FF" />
+                <Label id="genres" translation="[64,179]" width="768" height="32" font="font:SmallBoldSystemFont" color="0x8BEFD4FF" />
+                <Group translation="[64,224]" clippingRect="[0,0,768,128]">
+                    <Label id="detailOverview" width="768" vertAlign="top" wrap="true" font="font:SmallSystemFont" color="0xE0E6F0FF" />
+                </Group>
+                <Group id="directorRow" translation="[64,369]">
+                    <Label text="Director" width="118" font="font:SmallBoldSystemFont" color="0x91F5D9FF" />
+                    <Label id="director" translation="[124,0]" width="644" height="34" font="font:SmallSystemFont" />
+                </Group>
+                <Group id="castRow" translation="[64,409]">
+                    <Label text="Starring" width="118" font="font:SmallBoldSystemFont" color="0x91F5D9FF" />
+                    <Label id="cast" translation="[124,0]" width="644" height="96" wrap="true" numLines="3" vertAlign="top" font="font:SmallSystemFont" />
+                </Group>
+                <Label id="file" translation="[64,519]" width="858" height="36" color="0xC6D5E6FF" font="font:SmallSystemFont" />
+                <Group id="progressTrack" translation="[64,572]" visible="false">
+                    <Rectangle width="320" height="5" color="0x415568FF" />
+                    <Rectangle id="progressFill" height="5" color="0x78F4D0FF" />
+                </Group>
+                <Group id="playRow" translation="[64,592]">
+                    <Rectangle id="playButton" width="196" height="56" color="0x78F4D0FF" />
+                    <Poster id="playIcon" uri="pkg:/images/detail-play.png" width="20" height="24" translation="[54,16]" />
+                    <Label id="play" translation="[88,0]" height="56" vertAlign="center" color="0x090F19FF" font="font:MediumBoldSystemFont" />
+                    <Group id="ratings">
+                        <Poster id="likeIcon" translation="[20,10]" width="36" height="36" scaleRotateCenter="[18,18]" uri="pkg:/images/thumb-up-plain.png" />
+                        <Poster id="dislikeIcon" translation="[94,10]" width="36" height="36" scaleRotateCenter="[18,18]" uri="pkg:/images/thumb-down-plain.png" />
+                        <Label id="voteHint" translation="[-40,60]" width="230" height="32" horizAlign="center" font="font:SmallSystemFont" text="Press Down to rate" color="0xC6D5E6FF" />
+                    </Group>
+                    <Group id="watched" translation="[288,0]" visible="false">
+                        <Poster uri="pkg:/images/detail-check.png" translation="[0,16]" width="24" height="24" />
+                        <Label translation="[34,0]" text="Watched" height="56" vertAlign="center" font="font:SmallSystemFont" color="0x91F5D9FF" />
+                    </Group>
+                </Group>
+            </Group>
+            <Group id="synopsisBands" visible="false" />
+            <Group id="settings" visible="false">
+                <Rectangle width="1280" height="720" color="0x090F19FF" />
+                <Label translation="[85,65]" text="SIGNAL AND IMAGINATION" font="font:SmallBoldSystemFont" color="0x91F5D9FF" />
+                <Label translation="[85,111]" text="Settings" font="font:LargeBoldSystemFont" />
+                <Rectangle translation="[85,211]" width="1110" height="82" color="0x78F4D0FF" />
+                <Label translation="[110,211]" height="82" vertAlign="center" text="Credits" font="font:MediumBoldSystemFont" color="0x090F19FF" />
+                <Label translation="[460,211]" width="708" height="82" vertAlign="center" horizAlign="right" text="About this channel    >" font="font:SmallSystemFont" color="0x10283AFF" />
+                <Label translation="[85,610]" text="OK   Open credits       Back   Return to library" color="0xBAC9DCFF" font="font:SmallSystemFont" />
+            </Group>
+            <Group id="about" visible="false">
+                <Rectangle width="1280" height="720" color="0x090F19FF" />
+                <Label translation="[85,100]" text="Settings   /   Credits" font="font:LargeBoldSystemFont" />
+                <Label translation="[85,161]" text="Signal and Imagination" font="font:LargeBoldSystemFont" />
+                <Poster id="tmdbMark" visible="false" translation="[85,245]" width="300" height="39" />
+                <Label id="tmdbNotice" visible="false" translation="[85,328]" width="1080" height="130" wrap="true" text="This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." />
+                <Label translation="[85,475]" text="Copyright 2026 Todd Kemmerling | Apache License 2.0" font="font:SmallSystemFont" />
+                <Label translation="[85,565]" text="Back   Return to Settings" color="0x91F5D9FF" />
+            </Group>
+            <Group id="notice" visible="false">
+                <Rectangle translation="[50,622]" width="1180" height="62" color="0x152436FF" />
+                <Label id="status" translation="[68,622]" width="1144" height="62" font="font:SmallSystemFont" />
+            </Group>
+            <Timer id="delay" duration="0.20" />
+            <Animation id="synopsisScroll" easeFunction="linear" repeat="true" />
+            <Timer id="starTimer" duration="0.65" repeat="false" />
+        </Group>
+        <Video id="player" width="1280" height="720" visible="false" notificationInterval="5" />
+        <PrivateChannelPin id="pinGate" />
+    </children>
+</component>

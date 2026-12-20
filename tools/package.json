@@ -1,0 +1,12 @@
+{
+  "name": "signal-and-imagination-tools",
+  "private": true,
+  "dependencies": {
+    "@rokucommunity/brs": "0.47.6",
+    "brighterscript": "0.73.10",
+    "jpeg-js": "0.4.4"
+  },
+  "overrides": {
+    "decode-uri-component": "0.5.1"
+  }
+}

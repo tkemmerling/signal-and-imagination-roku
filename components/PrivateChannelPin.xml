@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="PrivateChannelPin" extends="Group">
+    <interface>
+        <field id="unlocked" type="boolean" value="false" />
+        <function name="StartPinEntry" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/PrivateChannelPin.brs" />
+    <children>
+        <Label translation="[85,96]" width="1110" height="62" horizAlign="center"
+            text="Signal and Imagination" color="0xF3F7FBFF">
+            <Font role="font" uri="font:LargeBoldSystemFont" />
+        </Label>
+        <Label id="pinPrompt" translation="[85,173]" width="1110" height="44" horizAlign="center" color="0xE1EAF5FF" />
+        <Label id="pinProgress" translation="[85,232]" width="1110" height="48" horizAlign="center" color="0x92DCCEFF">
+            <Font role="font" uri="font:MediumBoldSystemFont" />
+        </Label>
+        <PinPad id="pinPad" translation="[516,295]" pinLength="6" secureMode="true" showPinDisplay="false" />
+        <Label id="pinStatus" translation="[85,645]" width="1110" height="42" horizAlign="center" color="0xB9C9DFFF" />
+    </children>
+</component>

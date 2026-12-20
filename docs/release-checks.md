@@ -1,0 +1,26 @@
+# Release checklist
+
+Use a clean clone of the candidate revision. Record the Git revision, manifest version, test results and any skipped checks in a private review. Keep credentials, real media names and device captures out of issue reports.
+
+## Offline review
+
+1. Follow [installation](installation.md#set-up-the-tools) from a fresh directory. Confirm that the [README](../README.md) and [manifest](../manifest) versions agree.
+2. Run `./scripts/check.ps1` and the [package file check](installation.md#check-the-package). The default package test uses the real allowlist, a dummy endpoint and a dummy credential. It checks ZIP integrity, file contents, static package references and generated settings in memory. It excludes the optional TMDB logo.
+3. Review the [package list](../scripts/package-files.txt), asset rights, notices, changes since the previous review and any dependency warnings. Verify that the [workflow](../.github/workflows/ci.yml) checks pass on the candidate before tagging.
+4. Review every branch and tag intended for publication. Check author and committer emails as well as file contents, commit messages and historical paths. Scan the full history and the proposed changes for secrets. A clean automated scan can still miss personal details.
+5. Check `git status --short` for unexpected files. Keep local reports and generated packages private.
+
+## Developer preview review
+
+Record the scope of testing in the change log. If no physical test device is available, identify installation, playback and registry preservation as unverified. Confirm that installation guidance recommends a fresh device slot. Publish source only and exclude configured packages, test builds and local reports.
+
+## Authorized device review
+
+Use a demonstration library and an authorized development device. Follow [Roku setup](roku-setup.md). Stop if the developer slot contains another app. Preserve existing registry data and use disposable test titles for changes to history or ratings.
+
+- Check installation, checksum and startup separately. Confirm the catalog remains hidden until unlock. Never deliberately trigger a lockout on a real device.
+- Check a single title, a pair, rapid scrolling, search and a title with two versions. Inspect bright artwork, the full synopsis and focus after Back.
+- Confirm moving picture and sound. Pause after five seconds, return to browsing and reopen the same version. Verify that the other version has independent progress.
+- Toggle a rating and reopen the channel. Check the saved rating, Favorites and resume position. Finish one test video and confirm that only its resume entry disappears and it is marked watched.
+
+The offline harness substitutes an in-memory registry, clock and PIN digest. It cannot establish physical device persistence, digest support, rendering or playback. Record unresolved checks before deciding whether to publish.
