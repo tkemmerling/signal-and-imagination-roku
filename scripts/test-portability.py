@@ -164,4 +164,5 @@ class PortabilityTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    # Keep simulated operator output out of successful runs, but show it on failure.
+    unittest.main(buffer=True)

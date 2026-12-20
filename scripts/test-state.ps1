@@ -22,7 +22,7 @@ try {
     $result = & .local/node_modules/.bin/brs.cmd .local/check-state.brs
     $checks = $result | Where-Object { $_ -notmatch '^Movie (progress saved at |marked watched\.)' }
     if ($LASTEXITCODE -ne 0 -or ($checks -join '') -ne 'complete') { throw "State checks failed: $checks" }
-    Write-Output 'PIN, playback and rating checks passed.'
+    Write-Output '[PASS] PIN, playback and rating checks'
 } finally {
     Pop-Location
 }

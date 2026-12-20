@@ -13,6 +13,14 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 | Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [local attribution logo](installation.md#supply-the-attribution-logo). |
 | Invalid settings | Check the four exact string fields in [configuration](configuration.md). Keep the example file blank. |
 
+### Reading offline check results
+
+Run [the offline checks](installation.md#run-offline-tests) from the project root. On `main`, each `[PASS]` line confirms a completed step. Look for `All offline checks passed.` and a successful exit. The v0.15.0 archives predate this summary. In those archives, check for three Python suites ending in `OK`, both BrightScript harnesses passing and a successful exit. If the checks stop early, start with the first error. Keep raw output private.
+
+- **Deployment or publication messages.** The tests simulate AWS deployment and TMDB publication. The original v0.15.0 archives print these messages even on success. Newer checks can show them in failure diagnostics. In the offline tests, “private keys” means synthetic media object names. Real preview plans can reveal library filenames. Keep them out of version control.
+- **npm deprecation warnings.** The v0.15.0 lockfile includes indirect dependencies on `urix`, `source-map-url`, `source-map-resolve`, `resolve-url` and `lodash.isequal`. If installation succeeds, continue with the offline checks. If npm exits with an error, resolve that error first. Keep the pinned versions when reproducing the preview.
+- **Unknown component `Task`.** The offline BrightScript interpreter can warn that it is ignoring the `Task` extension of `MovieApiTask` during carousel and state tests. Check both harness results and the separate BrighterScript validation. These tests do not verify SceneGraph task behavior on a physical Roku.
+
 ## Deployment and access
 
 | Symptom | Next check |
