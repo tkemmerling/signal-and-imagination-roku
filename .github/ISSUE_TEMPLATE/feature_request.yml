@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a change to the channel or its developer tools.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/tkemmerling/signal-and-imagination-roku/blob/main/ROADMAP.md) first.
+        Use synthetic examples. Keep credentials, device identifiers, private media, logs and packages out of this request.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful change look like?
+      description: Give an example of the expected behavior and how you would check it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and tradeoffs
+      description: Note any effects on privacy, AWS costs or existing playback history.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed private data and checked all attachments.
+          required: true

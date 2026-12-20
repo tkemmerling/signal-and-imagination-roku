@@ -23,7 +23,7 @@ jobs:
       - name: Install test dependencies
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          python -m pip install --only-binary=:all: -r requirements.txt -c tools/python-pins.txt
+          python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt
           python -m pip check
           & ./scripts/install-tools.ps1
       - name: Run offline checks

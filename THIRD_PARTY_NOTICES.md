@@ -16,7 +16,7 @@ When redistributing covered files, follow [section 4 of Apache 2.0](https://www.
 
 ## Separately installed software
 
-The following versions describe a Windows test installation for build 0.15.0. See [Python constraints](tools/python-pins.txt) and the [npm lockfile](tools/package-lock.json). The project distributes references and integration code. It does not vendor the installed libraries, tools or runtimes.
+The following versions describe a Windows test installation for build 0.15.0. See [Python constraints](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). The project distributes references and integration code. It does not vendor the installed libraries, tools or runtimes.
 
 | Component | Reviewed version | Declared license and use |
 | --- | --- | --- |
