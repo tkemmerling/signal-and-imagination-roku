@@ -6,7 +6,13 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-**[Build 0.15.0](manifest) · Developer preview** · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+## v0.15.0 Developer Preview
+
+**[Download source code (ZIP)](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip)** · [Installation guide](docs/installation.md) · [Release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) · [Roadmap](ROADMAP.md)
+
+**New to the project?** Download the source ZIP and follow the installation guide. You can run the offline checks without AWS credentials, a media library or a Roku.
+
+**The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
 > **Start with the offline checks.** This preview has not been tested on a physical Roku. Use an empty developer slot for a fresh install. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
@@ -14,7 +20,7 @@ Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carouse
 
 ## Start here
 
-**Try the project on a PC.** You need Windows, PowerShell 7, Git, Python 3.12 and Node.js 22 with npm. [Install the tools](docs/installation.md#set-up-the-tools), then run the [local checks](#local-checks). You can do this without AWS credentials, a media library or a Roku.
+**Try the project on a PC.** You need Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. Git is optional if you download the ZIP. [Install the tools](docs/installation.md#set-up-the-tools), then run the [local checks](#local-checks).
 
 **Watch your own videos.** You need a private S3 bucket, the authenticated API and a Roku in developer mode. AWS charges may apply. The six-digit PIN gates the interface. The API uses a separate device credential to issue temporary links, and video streams directly from S3. Your PIN record, progress and ratings stay on the Roku.
 

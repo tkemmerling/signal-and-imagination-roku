@@ -4,20 +4,82 @@
 
 Start with the source and offline checks. You can complete these steps without a TV, cloud account or media library.
 
-For the [v0.15.0 developer preview](../CHANGELOG.md), use a fresh checkout. For device testing, choose a Roku with an empty developer slot. If your only Roku has an installation you want to keep, stop after the offline checks. See [registry risks](roku-setup.md#before-installing).
+For the [v0.15.0 developer preview](../CHANGELOG.md), start with a fresh copy of the source. For device testing, choose a Roku with an empty developer slot. If your only Roku has an installation you want to keep, stop after the offline checks. See [registry risks](roku-setup.md#before-installing).
 
-## Set up the tools
+## System requirements
 
-Use Windows, PowerShell 7, Git, Python 3.12, Node.js 22 and npm. The Windows wrappers protect saved credentials under the current Windows user. Use a separate checkout for each deployment.
+| Requirement | Version | Purpose |
+| --- | --- | --- |
+| Windows | Current supported version | Local development environment |
+| PowerShell | 7 | Project scripts |
+| Python | 3.12 | API and supporting tools |
+| Node.js | 22 | BrightScript tests and artwork tools |
+| npm | Included with Node.js | JavaScript dependencies |
+| Git | Optional for ZIP users | Cloning and contributing |
 
-If you already have the source, open PowerShell in the directory containing [manifest](../manifest). Otherwise, clone the repository with Git.
+You need an internet connection to download dependencies. Offline checks require no AWS credentials or Roku. The Windows wrappers protect saved credentials under the current Windows user. Use a separate project directory for each deployment.
+
+## Choose how to obtain the source
+
+If you already have the source, open PowerShell 7 in the directory containing [manifest](../manifest) and [verify prerequisites](#verify-prerequisites). Otherwise, choose one option below.
+
+### Option A. Download the ZIP
+
+**Recommended for first-time users.**
+
+1. [Download the v0.15.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip).
+2. Open File Explorer and locate the downloaded ZIP.
+3. Right-click the ZIP and select **Extract All**. Choose a new folder.
+4. Open the extracted `signal-and-imagination-roku-0.15.0` directory.
+5. Confirm it contains `manifest`, `README.md`, `components`, `scripts` and `source`.
+6. Open PowerShell 7 in that directory.
+
+Both commands below should return `True`.
+
+```powershell
+Test-Path .\manifest
+Test-Path .\scripts\check.ps1
+```
+
+> Do not upload the downloaded source ZIP to your Roku. The installation tools create a configured package later in the setup process.
+
+### Option B. Clone the published version
+
+**Recommended for developers who want a reproducible checkout.** Run these commands from the parent directory where you want to keep the project.
+
+```powershell
+git clone --branch v0.15.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
+Set-Location signal-and-imagination-roku
+git describe --tags --exact-match
+```
+
+The last command should print `v0.15.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
+
+### Option C. Clone the development version
+
+**Recommended for developers who want the latest changes.** The `main` branch may include changes since the published release. To contribute, [start with your own fork](../CONTRIBUTING.md#your-first-contribution).
 
 ```powershell
 git clone https://github.com/tkemmerling/signal-and-imagination-roku.git
 Set-Location signal-and-imagination-roku
 ```
 
-From that directory, create a virtual environment and install the Python dependencies and local JavaScript tools.
+## Verify prerequisites
+
+Run these commands in PowerShell 7 from the directory containing `manifest`.
+
+```powershell
+$PSVersionTable.PSVersion
+python --version
+node --version
+npm.cmd --version
+```
+
+Confirm that the installed versions match the [system requirements](#system-requirements) before continuing.
+
+## Set up the tools
+
+From the project root, create a virtual environment and install the Python dependencies and local JavaScript tools.
 
 ```powershell
 python -m venv .venv
@@ -32,7 +94,13 @@ Reactivate `.venv` when opening a new shell. Run all commands in these guides fr
 
 ## Run offline tests
 
-Follow [Local checks](../README.md#local-checks). Expect all three Python suites to finish with `OK`, the carousel and state tests to report success, and the BrightScript validator to exit without errors. These checks use simulated devices and temporary fixtures.
+With the virtual environment active, run the [local checks](../README.md#local-checks).
+
+```powershell
+& ./scripts/check.ps1
+```
+
+A successful run includes three Python suites ending in `OK`, passing carousel and device-state tests, and BrightScript validation without errors. The Python tests also verify the default package in memory. These checks use simulated devices and temporary fixtures.
 
 ## Supply the attribution logo
 
