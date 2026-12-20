@@ -2,7 +2,9 @@
 
 Start with the [source map](AGENTS.md#source-map) and [local setup](docs/installation.md). Use a focused branch and keep the change small enough to review.
 
-When updating dependencies, review the Python constraints and npm lockfile under `tools/`. Refresh the lockfile with `npm.cmd install --prefix tools --package-lock-only --ignore-scripts` after editing the manifest. Keep the decode-uri-component override until the interpreter dependency tree resolves to a patched version on its own. Reinstall in a clean checkout and rerun the checks.
+When updating dependencies, review the Python constraints in [tools/requirements.txt](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). Refresh the lockfile with `npm.cmd install --prefix tools --package-lock-only --ignore-scripts` after editing the manifest. Keep the decode-uri-component override until the interpreter dependency tree resolves to a patched version on its own. Reinstall in a clean checkout and rerun the checks.
+
+Dependabot checks Python, npm and GitHub Actions weekly. Keep the Python pins compatible with the [direct requirements](requirements.txt). Check related AWS SDK pins together. Review the versions of pip-audit, Actionlint and Gitleaks in the [workflow](.github/workflows/ci.yml) separately. Verify upstream checksums before updating scanner downloads.
 
 ## Before submitting
 

@@ -10,7 +10,7 @@ For the [v0.15.0 developer preview](../CHANGELOG.md), use a fresh checkout. For 
 
 Use Windows, PowerShell 7, Git, Python 3.12, Node.js 22 and npm. The Windows wrappers protect saved credentials under the current Windows user. Use a separate checkout for each deployment.
 
-If you already have the source, open PowerShell at the directory containing [manifest](../manifest). Otherwise, once the source is published, clone it with Git.
+If you already have the source, open PowerShell in the directory containing [manifest](../manifest). Otherwise, clone the repository with Git.
 
 ```powershell
 git clone https://github.com/tkemmerling/signal-and-imagination-roku.git
@@ -22,7 +22,7 @@ From that directory, create a virtual environment and install the Python depende
 ```powershell
 python -m venv .venv
 & .\.venv\Scripts\Activate.ps1
-python -m pip install --only-binary=:all: -r requirements.txt -c tools/python-pins.txt
+python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt
 & ./scripts/install-tools.ps1
 ```
 

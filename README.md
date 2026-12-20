@@ -1,32 +1,38 @@
 # Signal and Imagination
 
-Browse your own private Amazon S3 video library on Roku. Pick a collection, jump to a letter, or search by filename. Open a title to choose a version, rate it, or resume where you left off.
+[![Project checks](https://github.com/tkemmerling/signal-and-imagination-roku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tkemmerling/signal-and-imagination-roku/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-17635e)](LICENSE)
+[![Platform: Roku](https://img.shields.io/badge/platform-Roku-662D91)](docs/roku-setup.md)
 
-**[Build 0.15.0](manifest) · Developer preview · Windows and PowerShell 7** · [Release notes](CHANGELOG.md)
+Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-> **Use a fresh installation on a Roku with an empty developer slot.** Upgrades have not been tested on a physical Roku. You could lose access to your PIN, playback history and ratings. If you rely on an existing channel, leave it installed and start with the [offline checks](#local-checks).
+**[Build 0.15.0](manifest) · Developer preview** · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
-![Launch artwork showing a radio telescope sending a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
+> **Start with the offline checks.** This preview has not been tested on a physical Roku. Use an empty developer slot for a fresh install. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
-**Filename browsing is the default.** The source includes all 22 project images. Live playback requires your own media, a private S3 bucket and the authenticated API. No TMDB key, logo or metadata service is required. Choose an optional [metadata mode](docs/configuration.md#metadata-modes) before deployment if you want artwork.
+![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
 ## Start here
 
-| Goal | Guide |
-| --- | --- |
-| Set up a checkout and check the files | [Installation](docs/installation.md) |
-| Understand the data flow and API | [Architecture](docs/architecture.md) |
-| Choose a deployment target and protect local settings | [Configuration](docs/configuration.md) |
-| Set up a private library and deploy the API | [AWS setup](docs/aws-setup.md) |
-| Install on a Roku and test playback | [Roku setup](docs/roku-setup.md) |
-| Add optional artwork | [TMDB plain images](docs/tmdb-setup.md) or [authorized carousel textures](scripts/carousel.md) |
-| Diagnose a failure | [Troubleshooting](docs/troubleshooting.md) |
+**Try the project on a PC.** You need Windows, PowerShell 7, Git, Python 3.12 and Node.js 22 with npm. [Install the tools](docs/installation.md#set-up-the-tools), then run the [local checks](#local-checks). You can do this without AWS credentials, a media library or a Roku.
 
-The Roku asks your API for a catalog and temporary playback links. Video streams directly from private S3. Each installation uses a device credential, and a separate six-digit PIN gates the interface. Progress, watched status and ratings stay on the Roku. [See what runs where](docs/architecture.md#where-data-lives).
+**Watch your own videos.** You need a private S3 bucket, the authenticated API and a Roku in developer mode. AWS charges may apply. The six-digit PIN gates the interface. The API uses a separate device credential to issue temporary links, and video streams directly from S3. Your PIN record, progress and ratings stay on the Roku.
+
+Filename browsing works without TMDB. If you want posters, choose an [artwork mode](docs/configuration.md#metadata-modes) before deploying.
+
+| Step | Guide |
+| --- | --- |
+| 1. See how the Roku, API and bucket work together | [Architecture](docs/architecture.md) |
+| 2. Choose a deployment target and protect local settings | [Configuration](docs/configuration.md) |
+| 3. Prepare a private library and deploy the API | [AWS setup](docs/aws-setup.md) |
+| 4. Optionally add artwork | [TMDB images](docs/tmdb-setup.md) or [authorized carousel textures](scripts/carousel.md) |
+| 5. Install on a test Roku and check playback | [Roku setup](docs/roku-setup.md) |
+
+If a step fails, see [troubleshooting](docs/troubleshooting.md). Never share a configured channel ZIP. It contains your device credential.
 
 ## Local checks
 
-After [installing the local tools](docs/installation.md#set-up-the-tools), run these checks with simulated devices and AWS responses. The renderer test uses a bundled project image in a temporary folder. No credentials or TV are needed.
+From the repository root, with the Python environment active, run the following command in PowerShell 7.
 
 ```powershell
 & ./scripts/check.ps1
@@ -60,7 +66,6 @@ Before a release, follow the [release checklist](docs/release-checks.md). TV ren
 | Playback | Back | Save eligible progress and return to browsing |
 
 On the carousel, Back clears the letter filter first, then exits search if active. With neither active it can exit the channel. The alphabet uses the displayed title. Search matches words or parts of words in the filename without its extension, ignoring case and accents. A TMDB title can differ from the searchable filename.
-
 
 ## Project information
 

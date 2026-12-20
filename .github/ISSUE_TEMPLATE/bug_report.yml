@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible problem with setup, browsing or playback.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns, follow the [private reporting guide](https://github.com/tkemmerling/signal-and-imagination-roku/blob/main/SECURITY.md).
+        Use made-up titles and paths. Omit PINs, credentials, signed links, account and device identifiers, library names, screenshots, raw logs and channel ZIPs.
+  - type: input
+    id: build
+    attributes:
+      label: Build or commit
+      placeholder: "0.15.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Local setup or offline checks
+        - AWS deployment or API
+        - Roku installation or navigation
+        - Playback or progress
+        - Artwork or metadata
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Relevant software versions or Roku model
+      description: Leave out serial numbers, addresses and account details.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic example that someone else can repeat.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened instead?
+      description: Summarize any error in your own words.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed private data and checked all attachments.
+          required: true
