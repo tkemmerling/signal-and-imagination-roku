@@ -75,7 +75,7 @@ On the carousel, Back clears the letter filter first, then exits search if activ
 
 ## Project information
 
-See the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
+See the manifest for [Build 0.15.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
 
 ## License
 
