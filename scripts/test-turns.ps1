@@ -19,7 +19,7 @@ try {
     $result = & .local\node_modules\.bin\brs.cmd .local/check.brs
     $result = $result | Where-Object { $_ -notmatch '^Star shortcut ' }
     if ($LASTEXITCODE -ne 0 -or ($result -join '') -ne 'complete') { throw "Scroll checks failed: $result" }
-    Write-Output 'Carousel scroll checks passed.'
+    Write-Output '[PASS] Carousel scroll checks'
 } finally {
     Pop-Location
 }

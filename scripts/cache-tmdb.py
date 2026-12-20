@@ -177,7 +177,8 @@ def main():
     plan = {"target": cfg, "condition": condition, "keys": sorted(videos), "unmatched": sorted(review),
             "digest": hashlib.sha256(json.dumps(index, sort_keys=True).encode()).hexdigest()}
     preview = CACHE / "plan-v1.json"
-    print(len(videos), "matches,", len(review), "unmatched. Local plan contains private keys.")
+    print(len(videos), "matches,", len(review), "unmatched.")
+    print("This plan contains private media object names. Keep it local and out of version control.")
     if not args.live:
         save_json(preview, plan)
         print("Review .local/tmdb/plan-v1.json and unmatched-v1.json before --live.")
