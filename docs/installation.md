@@ -66,7 +66,11 @@ Set-Location signal-and-imagination-roku
 
 ## Verify prerequisites
 
-Run these commands in PowerShell 7 from the directory containing `manifest`.
+On the development branch, run `& ./scripts/doctor.ps1` from the project root for a read-only check. Expect missing local tools on a fresh checkout. Follow the setup steps below, activate the project environment and run the command again. Exit code 0 means the prerequisites were detected. Exit code 1 means a required check failed.
+
+The diagnostic checks tool versions, npm availability, Python module discovery, local JavaScript tool files and the default package list. It skips deployment settings and optional artwork. Run the offline tests to verify that the tools work together.
+
+For the v0.15.0 archive or tag, use the manual checks below. These also work on the development branch.
 
 ```powershell
 $PSVersionTable.PSVersion
@@ -100,7 +104,7 @@ With the virtual environment active, run the [local checks](../README.md#local-c
 & ./scripts/check.ps1
 ```
 
-A successful run includes three Python suites ending in `OK`, passing carousel and device-state tests, and BrightScript validation without errors. The Python tests also verify the default package in memory. These checks use simulated devices and temporary fixtures.
+A successful run includes Python suites ending in `OK`, passing carousel and device-state tests, and BrightScript validation without errors. The Python tests also verify the default package in memory. These checks use simulated devices and temporary fixtures.
 
 ## Supply the attribution logo
 
