@@ -52,7 +52,10 @@ $localVersion = Get-ProbeResult $venv $versionArgs $pattern
 $ready = ($localVersion -like 'Python 3.12.*') -and (Test-Path -LiteralPath "$root/.venv/pyvenv.cfg" -PathType Leaf)
 Write-SetupResult $ready 'Project Python 3.12 environment' 'Check .venv or create it with python -m venv .venv.'
 if ($ready) {
-    Write-SetupResult ($python -eq $venv) 'Project Python selected' 'Run & .\.venv\Scripts\Activate.ps1 from the project root.'
+    # Windows can spell the same environment with a short or long directory name.
+    $probe = 'from pathlib import Path; import sys; print(Path(sys.executable).resolve() == Path(sys.argv[1]).resolve())'
+    $selected = Get-ProbeResult $python @('-I', '-B', '-S', '-c', $probe, $venv) '^True$'
+    Write-SetupResult ($selected -eq 'True') 'Project Python selected' 'Run & .\.venv\Scripts\Activate.ps1 from the project root.'
     foreach ($module in 'pip', 'boto3', 'requests') {
         $probe = "import sys, pathlib, importlib.machinery as m; p = pathlib.Path(sys.executable).parents[1] / 'Lib/site-packages'; print(m.PathFinder.find_spec('$module', [str(p)]) is not None)"
         $found = Get-ProbeResult $venv @('-I', '-B', '-S', '-c', $probe) '^True$'

@@ -82,6 +82,7 @@ class SetupTests(unittest.TestCase):
         alias = self.root / "Microsoft/WindowsApps"
         alias.mkdir(parents=True)
         (alias / "python.exe").touch()
+        self.assertIn("[FAIL] Project Python selected", self.run_doctor(1))
         self.env["PATH"] = os.pathsep.join([str(env / "Scripts"), self.env["PATH"], str(alias)])
         # Discovery fixtures only. The full offline suite exercises the real dependencies.
         for name in ("pip", "boto3", "requests"):
