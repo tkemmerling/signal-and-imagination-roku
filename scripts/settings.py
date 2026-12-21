@@ -6,28 +6,13 @@ import re
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 
+from config_validation import load_config
+
 LOCAL = Path(__file__).resolve().parents[1] / ".local"
 
 
 def settings():
-    try:
-        cfg = json.loads((LOCAL / "config.json").read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
-        raise SystemExit("Copy config.example.json to .local/config.json and fill in all fields.") from None
-    patterns = {
-        "bucket": r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]",
-        "region": r"[a-z]{2}(-[a-z]+)+-[0-9]+",
-        "stack": r"[a-zA-Z][a-zA-Z0-9-]{0,63}",
-        "account": r"[0-9]{12}",
-    }
-    if isinstance(cfg, dict) and "metadata" in cfg:
-        patterns["metadata"] = "off|tmdb|owned"
-    if not isinstance(cfg, dict) or cfg.keys() != patterns.keys():
-        raise SystemExit("Use only the fields in config.example.json.")
-    for key, pattern in patterns.items():
-        if not isinstance(cfg[key], str) or not re.fullmatch(pattern, cfg[key]):
-            raise SystemExit(f"Invalid {key} in .local/config.json. See README.md.")
-    return cfg
+    return load_config(LOCAL / "config.json")
 
 
 def checked_session(cfg):

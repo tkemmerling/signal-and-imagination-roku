@@ -147,8 +147,14 @@ Run this read-only check against [the package list](../scripts/package-files.txt
 ```powershell
 $files = @(Get-Content -LiteralPath scripts/package-files.txt)
 if (Test-Path -LiteralPath .local/config.json) {
-    $config = Get-Content -Raw -LiteralPath .local/config.json | ConvertFrom-Json
-    if ($config.metadata -eq 'tmdb') { $files += 'images/tmdb.png' }
+    if (Test-Path -LiteralPath scripts/config_validation.py) {
+        $mode = & python -I -B -S scripts/config_validation.py --mode
+        if ($LASTEXITCODE) { throw 'Check your configuration.' }
+    } else {
+        # Original v0.15.0 archive
+        $mode = (Get-Content -Raw -LiteralPath .local/config.json | ConvertFrom-Json).metadata
+    }
+    if ($mode -eq 'tmdb') { $files += 'images/tmdb.png' }
 }
 $missing = @($files | Where-Object {
     -not (Test-Path -LiteralPath $_ -PathType Leaf)

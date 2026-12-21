@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 
+from config_validation import preview
 from settings import LOCAL, checked_session, deployment_target, installed_endpoint, settings, validate_endpoint
 from botocore.exceptions import ClientError, WaiterError
 
@@ -15,8 +16,8 @@ def main():
     cfg = settings()
     stack_name = cfg["stack"]
     mode = cfg.get("metadata", "off")
-    if sys.argv[1:] == ["--preview"]:
-        print(f"Target account {cfg['account']}, region {cfg['region']}, bucket {cfg['bucket']}, stack {cfg['stack']}, metadata {mode}")
+    if sys.argv[1:] in (["--preview"], ["--preview", "--show-target"]):
+        preview(cfg, show_target="--show-target" in sys.argv)
         return
     if sys.argv[1:] != ["--apply"]:
         sys.exit("Run scripts/deploy-api.ps1 to preview or add -Apply to deploy.")

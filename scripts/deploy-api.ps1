@@ -1,14 +1,20 @@
-param([switch]$Apply, [switch]$InitializeToken)
+param([switch]$Apply, [switch]$InitializeToken, [switch]$ShowTarget)
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $project = Split-Path -Parent $PSScriptRoot
 $local = Join-Path $project '.local'
-$null = New-Item -ItemType Directory -Force -Path $local
-if (-not $Apply) {
-    & python (Join-Path $PSScriptRoot 'deploy-api.py') --preview
-    if ($LASTEXITCODE) { throw 'Check your local configuration.' }
-    Write-Output 'Preview only. Review this target before using -Apply.'
-    return
+if ($ShowTarget -and $Apply) {
+    Write-Output 'Use -ShowTarget only for a private preview without -Apply.'
+    exit 1
 }
+if (-not $Apply) {
+    $options = @()
+    if ($ShowTarget) { $options += '--show-target' }
+    & python -I -B -S "$PSScriptRoot/config_validation.py" @options
+    exit $LASTEXITCODE
+}
+$null = & python -I -B -S "$PSScriptRoot/config_validation.py" --mode
+if ($LASTEXITCODE) { exit 1 }
 $tokenFile = Join-Path $local 'device-token.dpapi'
 if (-not (Test-Path -LiteralPath $tokenFile)) {
     if (-not $InitializeToken -or (Test-Path (Join-Path $local 'deployment.json'))) {

@@ -70,6 +70,20 @@ class PortabilityTests(unittest.TestCase):
         self.enterContext(patch.object(sideload, "ROOT", self.root))
         (self.local / "config.json").write_text(json.dumps(TARGET))
 
+    @patch("settings.boto3.Session")
+    def test_private_deployment_preview(self, factory):
+        deploy = runpy.run_path(str(HERE / "deploy-api.py"))["main"]
+        for show in (False, True):
+            args = ["deploy-api.py", "--preview"] + (["--show-target"] if show else [])
+            with patch.object(sys, "argv", args), patch("sys.stdout", new_callable=io.StringIO) as output:
+                deploy()
+            for value in TARGET.values():
+                self.assertEqual(value in output.getvalue(), show)
+        (self.local / "config.json").write_text('{"stack":"one","stack":"two"}')
+        with patch.object(sys, "argv", ["deploy-api.py", "--apply"]), self.assertRaisesRegex(SystemExit, "CFG006"):
+            deploy()
+        factory.assert_not_called()
+
     def test_settings(self):
         self.assertEqual(settings.settings(), TARGET)
         for key, value in (("bucket", "*"), ("stack", "foo/bar"), ("region", "nowhere"),

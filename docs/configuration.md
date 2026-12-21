@@ -30,7 +30,9 @@ Edit `.local/config.json` in a text editor. Use four target strings and an optio
 | `bucket` | A dedicated general purpose bucket. The tools accept 3 to 63 lowercase letters, digits and hyphens, beginning and ending with a letter or digit. Omit the S3 URL prefix. |
 | `stack` | A new CloudFormation stack name, beginning with a letter, up to 64 letters, digits or hyphens. |
 
-The [validator](../scripts/settings.py) checks the shape of each value. A local preview cannot verify that a bucket exists or that your account owns it. The live tools check the caller, bucket owner and region before proceeding.
+The [validator](../scripts/config_validation.py) checks the shape of each value. Save one UTF-8 JSON object, with or without a byte order mark. Use the exact lowercase field names once each. Keep all values as strings without surrounding whitespace. Unknown fields, duplicate keys and placeholders such as `REPLACE_ME` or the all-zero account are rejected. The example bucket alone produces a warning. The example region and stack are usable when appropriate.
+
+A local preview cannot verify that a bucket exists or that your account owns it. The live tools check the caller, bucket owner and region before proceeding.
 
 ## Metadata modes
 
@@ -61,8 +63,15 @@ Protect the entire checkout from untrusted writes. Keep backups of the deploymen
 
 ## Verify the target locally
 
+On the development branch, run these commands in PowerShell 7. Stop if a check fails.
+
 ```powershell
-& .\scripts\deploy-api.ps1
+& ./scripts/doctor.ps1 -CheckConfig
+& ./scripts/deploy-api.ps1
 ```
 
-Compare the printed values to your intended deployment privately. Without `-Apply`, this reads the target and exits before contacting AWS. Continue to [AWS setup](aws-setup.md).
+The first command adds configuration validation to the development checks. The second previews the configuration alone. Neither needs AWS credentials or a Roku. Both hide the account, bucket, stack and configured region. Exit code 1 indicates failure. Correct the [reported fields](troubleshooting.md#configuration-errors) and rerun. The validator leaves the file unchanged.
+
+For a private comparison with your intended deployment, run `& ./scripts/deploy-api.ps1 -ShowTarget`. Keep this output out of screenshots and issues. The switch cannot be combined with `-Apply`. Continue to [AWS setup](aws-setup.md) only after reviewing the target.
+
+The original v0.15.0 source archive lacks both new switches. Its plain deployment preview prints target details. Keep that output private too.
