@@ -13,6 +13,17 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 | Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [local attribution logo](installation.md#supply-the-attribution-logo). |
 | Invalid settings | Check the four exact string fields in [configuration](configuration.md). Keep the example file blank. |
 
+### Guided setup recovery
+
+Start with `& ./scripts/setup.ps1` on the development branch. Keep the checkout private and avoid running two installers at once. Each stage reports completion separately. A later failure leaves completed stages in place.
+
+- **Missing tools.** Check [system requirements](installation.md#system-requirements) and reopen PowerShell 7 after changing PATH.
+- **Incompatible Python environment.** Verify that `.venv` uses Python 3.12 with its own pip and no system packages. The installer stops on conflicting pins or linked directories. Use a fresh checkout if the environment is damaged or belongs to another project.
+- **Download interrupted.** Check connectivity and registry access. Preview again. If the environment is compatible, rerun with `-Apply` to install missing packages. If verification fails, use a fresh checkout. Setup does not roll back Python package changes.
+- **JavaScript conflict.** Check for unrelated npm manifests, a local npm configuration, links or incomplete tools. The installer stages new packages in a unique `.local/npm-stage-*` folder. An interrupted stage can remain there. Later runs use a new folder. Preserve unrelated files and use a fresh checkout if ownership is uncertain.
+
+Never delete the entire `.local` directory to repair a tool installation. It can contain protected credentials and deployment records.
+
 ### Reading offline check results
 
 Run [the offline checks](installation.md#run-offline-tests) from the project root. On `main`, each `[PASS]` line confirms a completed step. Look for `All offline checks passed.` and a successful exit. The v0.15.0 archives predate this summary. In those archives, check for three Python suites ending in `OK`, both BrightScript harnesses passing and a successful exit. If the checks stop early, start with the first error. Keep raw output private.

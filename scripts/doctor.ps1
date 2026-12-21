@@ -1,4 +1,6 @@
 # Read-only local checks. Exit 0 when ready, 1 when a required check fails.
+param([switch]$PrerequisitesOnly)
+. "$PSScriptRoot/setup-common.ps1"
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,25 +21,11 @@ function Format-DetectedValue($Value) {
     return 'unavailable'
 }
 
-function Get-ProbeResult($Program, [string[]]$Arguments, $Pattern) {
-    try {
-        $result = & $Program @Arguments 2>$null
-        if ($LASTEXITCODE -eq 0 -and $result -is [string] -and $result -cmatch $Pattern) {
-            return $result
-        }
-    } catch {
-        return $null
-    }
-}
-
 Write-Output 'Signal and Imagination | Local setup diagnostics'
 Write-SetupResult ($IsWindows -eq $true) 'Windows' 'Use Windows for the project scripts.'
 Write-SetupResult ($PSVersionTable.PSVersion.Major -eq 7) "PowerShell $($PSVersionTable.PSVersion)" 'Open PowerShell 7.'
 
-$python = (Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-if ($python -like '*\Microsoft\WindowsApps\python.exe') {
-    $python = $null  # Avoid launching the Microsoft Store stub.
-}
+$python = Get-SetupPython
 $versionArgs = @('-I', '-B', '-S', '--version')
 $pattern = '^Python \d+\.\d+\.\d+$'
 $version = Get-ProbeResult $python $versionArgs $pattern
@@ -46,6 +34,15 @@ $node = Get-ProbeResult 'node.exe' @('--version') '^v\d+\.\d+\.\d+$'
 Write-SetupResult ($node -like 'v22.*') "Node.js ($(Format-DetectedValue $node))" 'Install Node.js 22 or select it on PATH.'
 $npm = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue
 Write-SetupResult ($null -ne $npm) 'npm.cmd on PATH' 'Install npm with Node.js 22.'
+
+if ($version -like 'Python 3.12.*') {
+    $count = Get-ProbeResult $python @('-I', '-B', '-S', "$PSScriptRoot/package_files.py") '^\d+$'
+    Write-SetupResult ($null -ne $count) "Default package files ($(Format-DetectedValue $count))" 'Check scripts/package-files.txt for invalid, missing or linked files.'
+} else {
+    Write-Output '[SKIP] Package validation requires Python 3.12.'
+}
+
+if ($PrerequisitesOnly) { exit [int]($script:failures -gt 0) }
 
 $venv = Join-Path $root '.venv\Scripts\python.exe'
 $localVersion = Get-ProbeResult $venv $versionArgs $pattern
@@ -68,13 +65,6 @@ if ($ready) {
 foreach ($file in '.bin/brs.cmd', '.bin/bsc.cmd', 'jpeg-js/package.json') {
     $installed = Test-Path -LiteralPath "$root/.local/node_modules/$file" -PathType Leaf
     Write-SetupResult $installed "Local tool $file" 'Run & ./scripts/install-tools.ps1 from the project root.'
-}
-
-if ($version -like 'Python 3.12.*') {
-    $count = Get-ProbeResult $python @('-I', '-B', '-S', "$PSScriptRoot/package_files.py") '^\d+$'
-    Write-SetupResult ($null -ne $count) "Default package files ($(Format-DetectedValue $count))" 'Check scripts/package-files.txt for invalid, missing or linked files.'
-} else {
-    Write-Output '[SKIP] Package validation requires Python 3.12.'
 }
 
 Write-Output 'No deployment settings, AWS services or Roku devices checked.'
