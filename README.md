@@ -44,7 +44,7 @@ From the repository root, with the Python environment active, run the following 
 & ./scripts/check.ps1
 ```
 
-This runs syntax checks, three Python suites, the carousel and device-state tests, and BrighterScript validation. It builds the default package in memory with fake settings and compares the contents to the checkout. The state tests simulate PIN lockout, playback checkpoints, resume, watched status and ratings.
+This runs syntax checks, Python suites including setup diagnostics, the carousel and device-state tests, and BrighterScript validation. It builds the default package in memory with fake settings and compares the contents to the checkout. The state tests simulate PIN lockout, playback checkpoints, resume, watched status and ratings.
 
 Before a release, follow the [release checklist](docs/release-checks.md). TV rendering, actual device storage and live playback require separate verification.
 

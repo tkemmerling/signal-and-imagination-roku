@@ -23,6 +23,8 @@ try {
     Write-Output '[PASS] Python syntax'
     node --check scripts/render-flow.cjs
     Write-Output '[PASS] JavaScript syntax'
+    python -B scripts/test-setup.py
+    Write-Output '[PASS] Setup diagnostics'
     python -B scripts/test-portability.py
     Write-Output '[PASS] Package integrity, portability and simulated AWS deployment'
     python -B scripts/test-metadata.py
