@@ -83,6 +83,30 @@ Confirm that the installed versions match the [system requirements](#system-requ
 
 ## Set up the tools
 
+### Guided setup on the development branch
+
+Use PowerShell 7 on Windows from a trusted checkout. Preview first. This command checks prerequisites, the default package list and local tool versions without installing packages or contacting registries.
+
+```powershell
+& ./scripts/setup.ps1
+```
+
+Review the plan. `CREATE` includes the Python environment and its packages. `INSTALL` adds dependencies and `REUSE` keeps matching tools. Resolve any failures before continuing. To proceed, run these commands one at a time and stop if a step fails.
+
+```powershell
+& ./scripts/setup.ps1 -Apply
+& .\.venv\Scripts\Activate.ps1
+& ./scripts/check.ps1
+```
+
+Apply checks the plan again. It uses the project Python interpreter, the existing requirements and constraints, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
+
+Use `& ./scripts/setup.ps1 -Help` for usage. Exit code 0 means the requested preview or installation succeeded. Exit code 1 indicates a failure. A successful preview does not guarantee that downloads will succeed. See [installer recovery](troubleshooting.md#guided-setup-recovery) for conflicts or interrupted downloads.
+
+### Manual setup
+
+Use this path for the v0.15.0 archive or tag, or to run each installation step yourself.
+
 From the project root, create a virtual environment and install the Python dependencies and local JavaScript tools.
 
 ```powershell
@@ -92,7 +116,7 @@ python -m pip install --only-binary=:all: -r requirements.txt -c tools/requireme
 & ./scripts/install-tools.ps1
 ```
 
-The installer copies the npm manifest and lockfile from `tools/` into `.local/` and replaces its `node_modules/` with a clean install. Keep custom npm projects elsewhere.
+The npm helper uses the manifest and lockfile in `tools/`. On the development branch, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
 
 Reactivate `.venv` when opening a new shell. Run all commands in these guides from the repository root. The wrappers resolve `python` from your active environment.
 

@@ -25,6 +25,8 @@ try {
     Write-Output '[PASS] JavaScript syntax'
     python -B scripts/test-setup.py
     Write-Output '[PASS] Setup diagnostics'
+    python -B scripts/test-installer.py
+    Write-Output '[PASS] Guided installer'
     python -B scripts/test-portability.py
     Write-Output '[PASS] Package integrity, portability and simulated AWS deployment'
     python -B scripts/test-metadata.py

@@ -19,7 +19,7 @@ class SetupTests(unittest.TestCase):
         self.root = Path(temp.name)
         scripts = self.root / "scripts"
         scripts.mkdir()
-        for name in ("doctor.ps1", "package_files.py"):
+        for name in ("doctor.ps1", "setup-common.ps1", "package_files.py"):
             shutil.copyfile(HERE / name, scripts / name)
         self.listing = scripts / "package-files.txt"
         names = ["manifest", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]

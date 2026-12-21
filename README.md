@@ -38,6 +38,8 @@ If a step fails, see [troubleshooting](docs/troubleshooting.md). Never share a c
 
 ## Local checks
 
+On the development branch, preview [guided setup](docs/installation.md#guided-setup-on-the-development-branch) with `& ./scripts/setup.ps1`. Add `-Apply` to install the local tools. For the v0.15.0 download, use [manual setup](docs/installation.md#set-up-the-tools).
+
 From the repository root, with the Python environment active, run the following command in PowerShell 7.
 
 ```powershell
