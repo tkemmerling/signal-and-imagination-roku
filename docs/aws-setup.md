@@ -28,7 +28,7 @@ $env:AWS_PROFILE = Read-Host 'Configured AWS profile name'
 & .\scripts\deploy-api.ps1
 ```
 
-Review the displayed target. The preview is local. Review permissions separately for each job.
+On the development branch, the local preview hides the target. After it passes, run `& ./scripts/deploy-api.ps1 -ShowTarget` privately to verify the account, region, bucket, stack and metadata mode. The v0.15.0 archive displays the target in the default preview. Never share either detailed output. Review permissions separately for each job.
 
 | Job | Scope |
 | --- | --- |
@@ -61,6 +61,6 @@ Continue to [Roku setup](roku-setup.md), [TMDB imports](tmdb-setup.md) or [owned
 
 ## Later updates
 
-Review the preview again, then use `& .\scripts\deploy-api.ps1 -Apply` for a live update. The deployer expects the existing project tag, saved target and matching API endpoint. Keep the original token. Never initialize a replacement as a shortcut around missing state. See [deployment recovery](troubleshooting.md#deployment-and-access).
+Review the detailed target privately again, then use `& .\scripts\deploy-api.ps1 -Apply` for a live update. The deployer expects the existing project tag, saved target and matching API endpoint. Keep the original token. Never initialize a replacement as a shortcut around missing state. See [deployment recovery](troubleshooting.md#deployment-and-access).
 
 If retiring the service, review the stack resources and dependencies in CloudFormation before removing anything. The separately managed bucket, videos and cached objects have their own lifecycle.

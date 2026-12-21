@@ -1,7 +1,12 @@
 param([switch]$Live)
 $ErrorActionPreference = 'Stop'
-$config = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../.local/config.json') -Raw | ConvertFrom-Json
-if ($config.metadata -cne 'tmdb') { throw 'TMDB import is disabled for this configuration.' }
+$PSNativeCommandUseErrorActionPreference = $false
+$mode = & python -I -B -S "$PSScriptRoot/config_validation.py" --mode
+if ($LASTEXITCODE) { exit 1 }
+if ($mode -cne 'tmdb') {
+    Write-Output 'TMDB import is disabled for this configuration.'
+    exit 1
+}
 $tokenFile = Join-Path $PSScriptRoot '..\.local\tmdb.dpapi'
 $previousToken = $env:TMDB_READ_TOKEN
 try {

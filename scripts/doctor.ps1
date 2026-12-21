@@ -1,5 +1,5 @@
 # Read-only local checks. Exit 0 when ready, 1 when a required check fails.
-param([switch]$PrerequisitesOnly)
+param([switch]$PrerequisitesOnly, [switch]$CheckConfig)
 . "$PSScriptRoot/setup-common.ps1"
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -42,6 +42,15 @@ if ($version -like 'Python 3.12.*') {
     Write-Output '[SKIP] Package validation requires Python 3.12.'
 }
 
+if ($CheckConfig) {
+    if ($version -like 'Python 3.12.*') {
+        & $python -I -B -S "$PSScriptRoot/config_validation.py"
+        if ($LASTEXITCODE) { $script:failures++ }
+    } else {
+        Write-Output '[SKIP] Configuration validation requires Python 3.12.'
+    }
+}
+
 if ($PrerequisitesOnly) { exit [int]($script:failures -gt 0) }
 
 $venv = Join-Path $root '.venv\Scripts\python.exe'
@@ -67,7 +76,7 @@ foreach ($file in '.bin/brs.cmd', '.bin/bsc.cmd', 'jpeg-js/package.json') {
     Write-SetupResult $installed "Local tool $file" 'Run & ./scripts/install-tools.ps1 from the project root.'
 }
 
-Write-Output 'No deployment settings, AWS services or Roku devices checked.'
+if (!$CheckConfig) { Write-Output 'No deployment settings, AWS services or Roku devices checked.' }
 if ($script:failures) {
     Write-Output "$script:failures required checks failed. See docs/installation.md."
     exit 1

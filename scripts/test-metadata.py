@@ -212,7 +212,9 @@ class Boundaries(unittest.TestCase):
         script.parent.mkdir()
         shutil.copyfile(HERE / script.name, script)
         shutil.copytree(settings.LOCAL / "node_modules/jpeg-js", local / "node_modules/jpeg-js")
-        (local / "config.json").write_text('{"metadata":"owned"}')
+        shutil.copyfile(HERE / "config_validation.py", script.parent / "config_validation.py")
+        config = local / "config.json"
+        config.write_text('{"metadata":"owned"}')
         poster = images / "sample.jpg"
         shutil.copyfile(HERE.parent / "images/splash-sd.jpg", poster)
         info = {"title": "Example", "poster": poster.name, "sha256": owned["digest"](poster.read_bytes()),
@@ -223,6 +225,12 @@ class Boundaries(unittest.TestCase):
             (cache / "index.json").write_text(json.dumps(manifest))
             return subprocess.run(["node", str(script)], capture_output=True, text=True)
 
+        self.assertIn("CFG101", render().stderr)
+        config.write_text('{"metadata":"owned","metadata":"owned"}')
+        self.assertIn("CFG006", render().stderr)
+        self.assertFalse((cache / "flow-v2").exists())
+        config.write_text(json.dumps(dict(account="1" * 12, region="us-east-1", bucket="test",
+                                          stack="Example", metadata="owned")))
         self.assertIn("rights", render().stderr)
         self.assertFalse((cache / "flow-v2").exists())
         info["allowTransform"] = True

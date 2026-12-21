@@ -12,8 +12,18 @@ function read(file) {
     if (fs.realpathSync(file) !== file) throw Error('Linked input refused')
     return fs.readFileSync(file)
 }
-if (JSON.parse(read(path.join(local,'config.json')).toString().replace(/^\uFEFF/, '')).metadata !== 'owned')
-    throw Error('Select owned mode before rendering')
+const { spawnSync } = require('node:child_process')
+const validation = spawnSync('python', ['-I', '-B', '-S', path.join(__dirname, 'config_validation.py'), '--mode'],
+  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+if (validation.error) {
+    console.error('Python 3.12 is required to validate configuration.')
+    process.exit(1)
+}
+if (validation.status !== 0) process.exit(1)
+if (validation.stdout.trim() !== 'owned') {
+    console.error('Select owned mode before rendering.')
+    process.exit(1)
+}
 const input = read(path.join(cache,'index.json'))
 const index = JSON.parse(input.toString().replace(/^\uFEFF/, ''))
 const titles = Object.values(index.titles)

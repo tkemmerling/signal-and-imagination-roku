@@ -2,11 +2,11 @@ param([Parameter(Mandatory)][string]$Target)
 
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
-if ($Target -ne '--check-api') {
-    $config = Get-Content -LiteralPath (Join-Path $project '.local/config.json') -Raw | ConvertFrom-Json
-    if ($config.metadata -ceq 'owned') {
-        & (Join-Path $PSScriptRoot 'measure-backdrops.ps1')
-    }
+$PSNativeCommandUseErrorActionPreference = $false
+$mode = & python -I -B -S "$PSScriptRoot/config_validation.py" --mode
+if ($LASTEXITCODE) { exit 1 }
+if ($Target -ne '--check-api' -and $mode -ceq 'owned') {
+    & (Join-Path $PSScriptRoot 'measure-backdrops.ps1')
 }
 $tokenFile = Join-Path $project '.local/device-token.dpapi'
 if (-not (Test-Path $tokenFile)) { throw 'Missing device token. Check the deployment instructions.' }

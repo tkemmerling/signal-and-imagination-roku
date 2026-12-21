@@ -13,6 +13,25 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 | Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [local attribution logo](installation.md#supply-the-attribution-logo). |
 | Invalid settings | Check the four exact string fields in [configuration](configuration.md). Keep the example file blank. |
 
+### Configuration errors
+
+On the development branch, run `& ./scripts/doctor.ps1 -CheckConfig` after following the [configuration guide](configuration.md). If the file parses, independent field errors appear together. The validator never repairs the file. Keep the contents private.
+
+| Code | Action |
+| --- | --- |
+| CFG001 / CFG002 | Create the missing private copy or check read access. Use an ordinary file and directory without links. |
+| CFG003 / CFG004 / CFG005 | Supply one nonempty JSON object. Check quotes, commas and braces at the reported location when available. |
+| CFG006 / CFG008 | Remove duplicate keys and undocumented fields. Check capitalization. Unknown names are hidden. |
+| CFG007 | Save as UTF-8. |
+| CFG101 / CFG102 | Supply the account as a string of 12 digits, including leading zeros. |
+| CFG103 / CFG104 | Supply a lowercase region such as `us-east-1`. |
+| CFG105 / CFG106 | Supply a bucket name without a URL prefix. Use 3 to 63 lowercase letters, digits or hyphens. Start and finish with a letter or digit. |
+| CFG107 / CFG108 | Start the stack name with a letter. Use up to 64 letters, digits or hyphens. |
+| CFG109 | Choose `off`, `tmdb` or `owned`, or omit metadata for `off`. |
+| CFG110 | Remove whitespace around the indicated value. |
+| CFG201 / CFG203 | Replace placeholder values or the fictional documentation target. |
+| CFG202 | Warning only. Confirm the example bucket really is intended before proceeding. |
+
 ### Guided setup recovery
 
 Start with `& ./scripts/setup.ps1` on the development branch. Keep the checkout private and avoid running two installers at once. Each stage reports completion separately. A later failure leaves completed stages in place.

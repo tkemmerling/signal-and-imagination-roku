@@ -19,7 +19,7 @@ class SetupTests(unittest.TestCase):
         self.root = Path(temp.name)
         scripts = self.root / "scripts"
         scripts.mkdir()
-        for name in ("doctor.ps1", "setup-common.ps1", "package_files.py"):
+        for name in ("doctor.ps1", "setup-common.ps1", "package_files.py", "config_validation.py"):
             shutil.copyfile(HERE / name, scripts / name)
         self.listing = scripts / "package-files.txt"
         names = ["manifest", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
@@ -29,21 +29,24 @@ class SetupTests(unittest.TestCase):
         self.env = os.environ.copy()
         self.env["PATH"] = os.pathsep.join([str(Path(sys.executable).parent), os.environ["PATH"]])
 
-    def run_doctor(self, code):
+    def run_doctor(self, code, *args):
         def snapshot():
             return {p.relative_to(self.root): (p.stat().st_mtime_ns, p.read_bytes() if p.is_file() else None)
                     for p in self.root.rglob("*")}
 
         before = snapshot()
         result = subprocess.run(
-            [shutil.which("pwsh"), "-NoProfile", "-File", self.root / "scripts/doctor.ps1"],
+            [shutil.which("pwsh"), "-NoProfile", "-File", self.root / "scripts/doctor.ps1", *args],
             cwd=self.root / "scripts", env=self.env, capture_output=True, text=True, timeout=45)
         self.assertEqual(snapshot(), before)
-        self.assertEqual(result.stderr, "")
+        if code == 0 or not args:
+            self.assertEqual(result.stderr, "")
+        self.assertNotIn(str(self.root), result.stderr)
+        self.assertNotIn("private-fixture", result.stderr)
         self.assertNotIn(str(self.root), result.stdout)
         self.assertNotIn("private-fixture", result.stdout)
         self.assertEqual(result.returncode, code, result.stdout)
-        return result.stdout
+        return result.stdout + result.stderr
 
     def test_clean_checkout(self):
         output = self.run_doctor(1)
@@ -93,6 +96,10 @@ class SetupTests(unittest.TestCase):
             file.touch()
         (self.root / ".local/config.json").write_text("private-fixture")
         self.assertIn("scripts/check.ps1", self.run_doctor(0))
+        self.assertIn("CFG004", self.run_doctor(1, "-CheckConfig"))
+        (self.root / ".local/config.json").write_text(
+            '{"account":"012345678901","region":"us-west-2","stack":"Test","bucket":"private-fixture"}')
+        self.assertIn("Defaulting to off", self.run_doctor(0, "-CheckConfig"))
         (env / "Lib/site-packages/requests.py").unlink()
         self.assertIn("[FAIL] Python module requests", self.run_doctor(1))
 

@@ -52,6 +52,8 @@ Before a release, follow the [release checklist](docs/release-checks.md). TV ren
 
 [GitHub Actions](.github/workflows/ci.yml) runs the same checks on Windows for pushes, pull requests and manual runs. It also checks workflow syntax, scans fetched Git history for secrets with redacted output and audits dependencies against public advisory databases. These extra steps require network access. The workflow has read-only repository access and no deployment step.
 
+When you have a private [configuration](docs/configuration.md), run `& ./scripts/doctor.ps1 -CheckConfig` on the development branch. This checks local settings without showing the deployment target. The default diagnostic and guided setup work without a configuration file.
+
 ## Remote controls
 
 | Where | Remote | Action |
