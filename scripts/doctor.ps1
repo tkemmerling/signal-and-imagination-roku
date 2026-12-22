@@ -71,9 +71,8 @@ if ($ready) {
     Write-Output '[SKIP] Python modules require the project environment.'
 }
 
-foreach ($file in '.bin/brs.cmd', '.bin/bsc.cmd', 'jpeg-js/package.json') {
-    $installed = Test-Path -LiteralPath "$root/.local/node_modules/$file" -PathType Leaf
-    Write-SetupResult $installed "Local tool $file" 'Run & ./scripts/install-tools.ps1 from the project root.'
+foreach ($tool in Get-LocalToolStatus "$root/.local") {
+    Write-SetupResult $tool.Ready "Local tool $($tool.File)" 'Missing, linked or invalid file. See docs/troubleshooting.md#damaged-javascript-tools.'
 }
 
 if (!$CheckConfig) { Write-Output 'No deployment settings, AWS services or Roku devices checked.' }

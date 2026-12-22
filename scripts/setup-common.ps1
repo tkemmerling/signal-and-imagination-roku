@@ -30,3 +30,32 @@ function Assert-SetupDirectory($Path, [switch]$Recursive) {
         if ($link) { throw 'Linked installation content' }
     }
 }
+
+
+# Check the required files without running code from an unverified installation.
+# Start at .local (or the fresh npm stage) and reject linked parents before descending.
+function Test-LocalToolFile($Directory, $RelativePath) {
+    try {
+        $path = $Directory
+        foreach ($part in ("node_modules/$RelativePath" -split '/')) {
+            Assert-SetupDirectory $path
+            $path = Join-Path $path $part
+        }
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        return ($item -is [IO.FileInfo] -and !$item.LinkType -and
+            !($item.Attributes -band [IO.FileAttributes]::ReparsePoint))
+    } catch {
+        return $false
+    }
+}
+
+function Get-LocalToolStatus($Directory) {
+    $required = @(
+        '.bin/brs.cmd', '@rokucommunity/brs/bin/cli.js'
+        '.bin/bsc.cmd', 'brighterscript/dist/cli.js'
+        'jpeg-js/package.json', 'jpeg-js/index.js'
+    )
+    foreach ($file in $required) {
+        [pscustomobject]@{ File = $file; Ready = Test-LocalToolFile $Directory $file }
+    }
+}

@@ -10,6 +10,9 @@ $manifests = 'package.json', 'package-lock.json'
 
 function Test-ToolFiles($Directory) {
     $modules = Join-Path $Directory 'node_modules'
+    foreach ($tool in Get-LocalToolStatus $Directory) {
+        if (!$tool.Ready) { return $false }
+    }
     Assert-SetupDirectory $modules -Recursive
     $lock = Get-Content -Raw -LiteralPath "$root/tools/package-lock.json" | ConvertFrom-Json -AsHashtable
     foreach ($entry in $lock.packages.GetEnumerator()) {
@@ -18,9 +21,6 @@ function Test-ToolFiles($Directory) {
         if (!(Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
         $installed = Get-Content -Raw -LiteralPath $file | ConvertFrom-Json
         if ($installed.version -cne $entry.Value.version) { return $false }
-    }
-    foreach ($tool in 'brs.cmd', 'bsc.cmd') {
-        if (!(Test-Path -LiteralPath "$modules/.bin/$tool" -PathType Leaf)) { return $false }
     }
     return $true
 }
@@ -43,7 +43,10 @@ try {
         foreach ($file in $manifests) {
             if (!(Test-Path -LiteralPath "$localDir/$file" -PathType Leaf)) { throw 'Missing manifest' }
         }
-        if (!(Test-ToolFiles $localDir)) { throw 'Incompatible tools' }
+        if (!(Test-ToolFiles $localDir)) {
+            Write-Output '[FAIL] Incomplete or incompatible JavaScript tools. Run ./scripts/doctor.ps1 to check required files.'
+            throw 'Incompatible tools'
+        }
         Write-Output '[REUSE] Locked JavaScript tools'
         return
     }

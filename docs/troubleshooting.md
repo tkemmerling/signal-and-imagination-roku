@@ -14,7 +14,7 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 | Wrong Node.js version or missing npm | Check `node --version` and `npm.cmd --version`. Select Node.js 22 with npm and reopen PowerShell. |
 | Missing environment or Python module | On `main`, preview [guided setup](installation.md#guided-setup-on-the-development-branch). For v0.15.0 use [manual setup](installation.md#manual-setup). |
 | Project Python not selected | Run `& ./.venv/Scripts/Activate.ps1` from the project root in this shell. |
-| Missing `brs`, `bsc` or `jpeg-js` | Follow [tool installation](installation.md#set-up-the-tools) for your version. Check for conflicts before retrying. |
+| Missing `brs`, `bsc` or `jpeg-js`, or `MODULE_NOT_FOUND` | Check for [damaged JavaScript tools](#damaged-javascript-tools). |
 | Existing tools conflict or a download failed | Follow [guided setup recovery](#guided-setup-recovery). |
 | Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [attribution logo](installation.md#supply-the-attribution-logo). |
 | Invalid private settings | Look up the [configuration error code](#configuration-errors). |
@@ -63,6 +63,24 @@ Start with `& ./scripts/setup.ps1` on the development branch. Keep the checkout 
 - **JavaScript conflict.** Check for unrelated npm manifests, a local npm configuration, links or incomplete tools. The installer stages new packages in a unique `.local/npm-stage-*` folder. An interrupted stage can remain there. Later runs use a new folder. Preserve unrelated files and use a fresh checkout if ownership is uncertain.
 
 Never delete the entire `.local` directory to repair a tool installation. It can contain protected credentials and deployment records.
+
+### Damaged JavaScript tools
+
+On `main`, run `& ./scripts/doctor.ps1` from the project root. On a fresh checkout, missing tools are expected. Follow [guided setup](installation.md#guided-setup-on-the-development-branch) to install them. For the original v0.15.0 archive, use [manual setup](installation.md#manual-setup) in a fresh folder.
+
+If tools are already installed, a package manifest or command wrapper can remain after its JavaScript file disappears. Look for a failed `Local tool` line. Paths are relative to `.local/node_modules/`.
+
+| Tool | Required files |
+| --- | --- |
+| BrightScript interpreter | `.bin/brs.cmd` and `@rokucommunity/brs/bin/cli.js` |
+| BrighterScript compiler | `.bin/bsc.cmd` and `brighterscript/dist/cli.js` |
+| JPEG library | `jpeg-js/package.json` and `jpeg-js/index.js` |
+
+Setup rejects missing or linked files and directories in place of files. It leaves the existing installation alone. These checks verify file presence and type. They cannot detect every damaged file.
+
+1. Keep the original checkout, including its private configuration, deployment records and protected credentials. Never delete `.local/` to repair tools.
+2. [Get a fresh copy](installation.md#choose-how-to-obtain-the-source) in a separate directory. Do not copy `node_modules` or `.venv` from the damaged checkout.
+3. Install the tools for your version. On `main`, activate the environment and rerun `& ./scripts/doctor.ps1`. Run `& ./scripts/check.ps1` to exercise the tools before continuing. Recovery testing requires no deployment or device access.
 
 ### Reading offline check results
 
