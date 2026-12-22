@@ -12,13 +12,13 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 | Wrong PowerShell version | Open PowerShell 7 (`pwsh`) and check `$PSVersionTable.PSVersion`. |
 | Python missing or Microsoft Store opens | Check `Get-Command python.exe -All` and Windows execution aliases. Select Python 3.12 on PATH. |
 | Wrong Node.js version or missing npm | Check `node --version` and `npm.cmd --version`. Select Node.js 22 with npm and reopen PowerShell. |
-| Missing environment or Python module | On `main`, preview [guided setup](installation.md#guided-setup-on-the-development-branch). For v0.15.0 use [manual setup](installation.md#manual-setup). |
+| Missing environment or Python module | On v0.16.0 and `main`, preview [guided setup](installation.md#guided-setup). For v0.15.0 use [manual setup](installation.md#manual-setup). |
 | Project Python not selected | Run `& ./.venv/Scripts/Activate.ps1` from the project root in this shell. |
 | Missing `brs`, `bsc` or `jpeg-js`, or `MODULE_NOT_FOUND` | Check for [damaged JavaScript tools](#damaged-javascript-tools). |
 | Existing tools conflict or a download failed | Follow [guided setup recovery](#guided-setup-recovery). |
 | Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [attribution logo](installation.md#supply-the-attribution-logo). |
 | Invalid private settings | Look up the [configuration error code](#configuration-errors). |
-| Target hidden in preview | [Review the target privately](configuration.md#review-the-target-privately) on `main`. |
+| Target hidden in preview | [Review the target privately](configuration.md#review-the-target-privately) on v0.16.0 or `main`. |
 | Offline tests fail | Start with the [first failed check](#reading-offline-check-results). |
 | Roku developer slot occupied | Leave the channel installed. Review [device storage risks](roku-setup.md#before-installing). |
 
@@ -32,11 +32,11 @@ Test-Path ./scripts/setup.ps1
 Test-Path ./scripts/doctor.ps1
 ```
 
-If the first result is `False`, open the folder that contains `manifest`. On `main`, all three should return `True`. On the original v0.15.0 tag or ZIP, only the first returns `True`. Use [manual setup](installation.md#manual-setup) for that release. If files are missing from a development checkout, [obtain a fresh copy](installation.md#choose-how-to-obtain-the-source) in a separate directory.
+If the first result is `False`, open the folder that contains `manifest`. On v0.16.0 and `main`, all three should return `True`. On the original v0.15.0 tag or ZIP, only the first returns `True`. Use [manual setup](installation.md#manual-setup) for that release. If files are missing from a development checkout, [obtain a fresh copy](installation.md#choose-how-to-obtain-the-source) in a separate directory.
 
 ### Configuration errors
 
-On the development branch, run `& ./scripts/doctor.ps1 -CheckConfig` after following the [configuration guide](configuration.md). If the file parses, independent field errors appear together. The validator never repairs the file. Keep the contents private.
+On v0.16.0 and `main`, run `& ./scripts/doctor.ps1 -CheckConfig` after following the [configuration guide](configuration.md). If the file parses, independent field errors appear together. The validator never repairs the file. Keep the contents private.
 
 | Code | Action |
 | --- | --- |
@@ -55,7 +55,7 @@ On the development branch, run `& ./scripts/doctor.ps1 -CheckConfig` after follo
 
 ### Guided setup recovery
 
-Start with `& ./scripts/setup.ps1` on the development branch. Keep the checkout private and avoid running two installers at once. Each stage reports completion separately. A later failure leaves completed stages in place.
+Start with `& ./scripts/setup.ps1` on v0.16.0 or `main`. Keep the checkout private and avoid running two installers at once. Each stage reports completion separately. A later failure leaves completed stages in place.
 
 - **Missing tools.** Check [system requirements](installation.md#system-requirements) and reopen PowerShell 7 after changing PATH.
 - **Incompatible Python environment.** Verify that `.venv` uses Python 3.12 with its own pip and no system packages. The installer stops on conflicting pins or linked directories. Use a fresh checkout if the environment is damaged or belongs to another project.
@@ -66,7 +66,7 @@ Never delete the entire `.local` directory to repair a tool installation. It can
 
 ### Damaged JavaScript tools
 
-On `main`, run `& ./scripts/doctor.ps1` from the project root. On a fresh checkout, missing tools are expected. Follow [guided setup](installation.md#guided-setup-on-the-development-branch) to install them. For the original v0.15.0 archive, use [manual setup](installation.md#manual-setup) in a fresh folder.
+On v0.16.0 and `main`, run `& ./scripts/doctor.ps1` from the project root. On a fresh checkout, missing tools are expected. Follow [guided setup](installation.md#guided-setup) to install them. For the original v0.15.0 archive, use [manual setup](installation.md#manual-setup) in a fresh folder.
 
 If tools are already installed, a package manifest or command wrapper can remain after its JavaScript file disappears. Look for a failed `Local tool` line. Paths are relative to `.local/node_modules/`.
 
@@ -80,14 +80,14 @@ Setup rejects missing or linked files and directories in place of files. It leav
 
 1. Keep the original checkout, including its private configuration, deployment records and protected credentials. Never delete `.local/` to repair tools.
 2. [Get a fresh copy](installation.md#choose-how-to-obtain-the-source) in a separate directory. Do not copy `node_modules` or `.venv` from the damaged checkout.
-3. Install the tools for your version. On `main`, activate the environment and rerun `& ./scripts/doctor.ps1`. Run `& ./scripts/check.ps1` to exercise the tools before continuing. Recovery testing requires no deployment or device access.
+3. Install the tools for your version. On v0.16.0 and `main`, activate the environment and rerun `& ./scripts/doctor.ps1`. Run `& ./scripts/check.ps1` to exercise the tools before continuing. Recovery testing requires no deployment or device access.
 
 ### Reading offline check results
 
-Run [the offline checks](installation.md#run-offline-tests) from the project root. On `main`, each `[PASS]` line confirms a completed step. Look for `All offline checks passed.` and a successful exit. The v0.15.0 archives predate this summary. In those archives, check for three Python suites ending in `OK`, both BrightScript harnesses passing and a successful exit. If the checks stop early, start with the first error. Keep raw output private.
+Run [the offline checks](installation.md#run-offline-tests) from the project root. On v0.16.0 and `main`, each `[PASS]` line confirms a completed step. Look for `All offline checks passed.` and a successful exit. The v0.15.0 archives predate this summary. In those archives, check for three Python suites ending in `OK`, both BrightScript harnesses passing and a successful exit. If the checks stop early, start with the first error. Keep raw output private.
 
 - **Deployment or publication messages.** The tests simulate AWS deployment and TMDB publication. The original v0.15.0 archives print these messages even on success. Newer checks can show them in failure diagnostics. In the offline tests, “private keys” means synthetic media object names. Real preview plans can reveal library filenames. Keep them out of version control.
-- **npm deprecation warnings.** The v0.15.0 lockfile includes indirect dependencies on `urix`, `source-map-url`, `source-map-resolve`, `resolve-url` and `lodash.isequal`. If installation succeeds, continue with the offline checks. If npm exits with an error, resolve that error first. Keep the pinned versions when reproducing the preview.
+- **npm deprecation warnings.** The v0.15.0 and v0.16.0 lockfiles include indirect dependencies on `urix`, `source-map-url`, `source-map-resolve`, `resolve-url` and `lodash.isequal`. If installation succeeds, continue with the offline checks. If npm exits with an error, resolve that error first. Keep the pinned versions when reproducing the preview.
 - **Unknown component `Task`.** The offline BrightScript interpreter can warn that it is ignoring the `Task` extension of `MovieApiTask` during carousel and state tests. Check both harness results and the separate BrighterScript validation. These tests do not verify SceneGraph task behavior on a physical Roku.
 
 ## Deployment and access

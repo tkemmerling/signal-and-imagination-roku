@@ -10,7 +10,7 @@ If you only want to develop or test the source, stop after the [offline tests](i
 & ./scripts/deploy-api.ps1
 ```
 
-On `main`, this hides the target. After it passes, run `& ./scripts/deploy-api.ps1 -ShowTarget` privately. The original v0.15.0 preview displays the target by default. Compare the account, region, bucket, stack and metadata mode with your intended deployment. Keep the detailed output private.
+On v0.16.0 and `main`, this hides the target. After it passes, run `& ./scripts/deploy-api.ps1 -ShowTarget` privately. The original v0.15.0 preview displays the target by default. Compare the account, region, bucket, stack and metadata mode with your intended deployment. Keep the detailed output private.
 
 A successful preview checks format only. It cannot establish bucket ownership, permissions or resource availability.
 

@@ -1,8 +1,23 @@
 # Change log
 
+## v0.16.0 developer preview
+
+### Setup and configuration
+
+- Preview tool installation on Windows before applying changes. Reuse matching Python and JavaScript tools and detect incomplete installations.
+- Check configuration locally with `./scripts/doctor.ps1 -CheckConfig`. Deployment previews hide target details by default. Use `-ShowTarget` only for private review.
+- Follow the [guided setup](docs/installation.md#guided-setup) or use [manual setup](docs/installation.md#manual-setup) for v0.15.0.
+- Expanded the contributor guide and documented dependency warnings and recovery steps.
+
+### Verification and limitations
+
+- Verified guided installation from a clean Windows checkout. The offline checks cover 62 Python tests, carousel and device-state simulations, and BrighterScript validation.
+- Physical installation, playback and registry preservation during upgrades remain unverified. Use a dedicated test Roku with an empty developer slot.
+- The tests simulate cloud services. This review did not include a live AWS deployment.
+
 ## v0.15.0 developer preview
 
-[Build 0.15.0](manifest) is the first source preview of Signal and Imagination. Browse a private S3 library, search by filename, resume individual versions and keep favorites on the Roku. Start with [offline setup](docs/installation.md) before provisioning AWS resources, which can incur charges.
+[Build 0.15.0](https://github.com/tkemmerling/signal-and-imagination-roku/blob/v0.15.0/manifest) is the first source preview of Signal and Imagination. Browse a private S3 library, search by filename, resume individual versions and keep favorites on the Roku. Start with [offline setup](docs/installation.md) before provisioning AWS resources, which can incur charges.
 
 ### Installation and known limits
 

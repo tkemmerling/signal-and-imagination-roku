@@ -33,7 +33,7 @@ git switch -c docs/improve-installation
 
 ### Step 4. Make and test your changes
 
-Start from your development branch in PowerShell 7. From the folder containing `manifest`, [preview the installation](docs/installation.md#guided-setup-on-the-development-branch).
+Start from your development branch in PowerShell 7. From the folder containing `manifest`, [preview the installation](docs/installation.md#guided-setup).
 
 ```powershell
 & ./scripts/setup.ps1
