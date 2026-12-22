@@ -1,4 +1,5 @@
 """Offline installer tests. Use disposable checkouts and stand-ins for pip and npm."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -69,6 +70,51 @@ class InstallerTests(unittest.TestCase):
             info.mkdir()
             (info / "METADATA").write_text(f"Name: {name}\nVersion: {version}\n")
         return site
+
+    def installed_tools(self):
+        # Model installed versions from the real lockfile without downloading packages.
+        modules = self.local / "node_modules"
+        for name in ("package.json", "package-lock.json"):
+            shutil.copyfile(self.root / "tools" / name, self.local / name)
+        lock = json.loads((self.local / "package-lock.json").read_bytes())
+        for name, package in lock["packages"].items():
+            if name and "win32" in package.get("os", ["win32"]):
+                folder = self.local / name
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "package.json").write_text(json.dumps({"version": package["version"]}))
+        for name in (".bin/brs.cmd", ".bin/bsc.cmd", "@rokucommunity/brs/bin/cli.js",
+                     "brighterscript/dist/cli.js", "jpeg-js/index.js"):
+            file = modules / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+        return modules
+
+    def test_incomplete_tools_block_preview_and_apply(self):
+        # Keep even a regression on the local pip stand-in, away from registries.
+        site = self.environment(complete=True)
+        for name in ("boto3.py", "requests.py"):
+            (site / name).touch()
+        modules = self.installed_tools()
+        self.assertIn("[REUSE] Locked JavaScript tools", self.invoke())
+        for name in ("jpeg-js/index.js", "@rokucommunity/brs/bin/cli.js",
+                     "brighterscript/dist/cli.js", ".bin/brs.cmd", ".bin/bsc.cmd"):
+            with self.subTest(name=name):
+                file = modules / name
+                file.unlink()
+                for args in ([], ["-Apply"]):
+                    output = self.invoke(*args, code=1)
+                    self.assertIn("Incomplete or incompatible JavaScript tools", output)
+                    self.assertNotIn("[REUSE] Locked JavaScript tools", output)
+                file.touch()
+        self.assertIn("[REUSE] Locked JavaScript tools", self.invoke("-Apply"))
+
+    def test_linked_entry_blocks_installation(self):
+        self.environment(complete=True)
+        modules = self.installed_tools()
+        entry = modules / "jpeg-js/index.js"
+        entry.unlink()
+        os.link(modules / "jpeg-js/package.json", entry)
+        self.assertIn("Incomplete or incompatible JavaScript tools", self.invoke("-Apply", code=1))
 
     def test_preview_and_help(self):
         self.assertIn("[CREATE]", self.invoke())

@@ -48,6 +48,40 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stdout)
         return result.stdout + result.stderr
 
+    def make_tools(self):
+        modules = self.root / ".local/node_modules"
+        for name in (".bin/brs.cmd", "@rokucommunity/brs/bin/cli.js",
+                     ".bin/bsc.cmd", "brighterscript/dist/cli.js",
+                     "jpeg-js/package.json", "jpeg-js/index.js"):
+            file = modules / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+        return modules
+
+    def test_missing_entries_and_wrappers(self):
+        modules = self.make_tools()
+        missing = ("@rokucommunity/brs/bin/cli.js", "brighterscript/dist/cli.js",
+                   "jpeg-js/index.js", ".bin/brs.cmd", ".bin/bsc.cmd")
+        for name in missing:
+            (modules / name).unlink()
+        # Python is also absent here. Check each diagnostic, not just the exit code.
+        output = self.run_doctor(1)
+        for name in missing:
+            self.assertIn("[FAIL] Local tool " + name, output)
+        self.assertIn("[PASS] Local tool jpeg-js/package.json", output)
+
+    def test_nonregular_tool_paths(self):
+        modules = self.make_tools()
+        jpeg = modules / "jpeg-js/index.js"
+        jpeg.unlink()
+        jpeg.mkdir()
+        compiler = modules / "brighterscript/dist/cli.js"
+        compiler.unlink()
+        os.link(modules / ".bin/bsc.cmd", compiler)
+        output = self.run_doctor(1)
+        self.assertIn("[FAIL] Local tool jpeg-js/index.js", output)
+        self.assertIn("[FAIL] Local tool brighterscript/dist/cli.js", output)
+
     def test_clean_checkout(self):
         output = self.run_doctor(1)
         self.assertIn("[FAIL] Project Python", output)
@@ -90,10 +124,7 @@ class SetupTests(unittest.TestCase):
         # Discovery fixtures only. The full offline suite exercises the real dependencies.
         for name in ("pip", "boto3", "requests"):
             (env / "Lib/site-packages" / (name + ".py")).write_text("raise Exception('private-fixture')")
-        for name in (".bin/brs.cmd", ".bin/bsc.cmd", "jpeg-js/package.json"):
-            file = self.root / ".local/node_modules" / name
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.touch()
+        self.make_tools()
         (self.root / ".local/config.json").write_text("private-fixture")
         self.assertIn("scripts/check.ps1", self.run_doctor(0))
         self.assertIn("CFG004", self.run_doctor(1, "-CheckConfig"))
