@@ -1,0 +1,42 @@
+name: Technical debt
+description: Propose maintenance that improves reliability or reduces future work.
+labels: ["technical debt", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Use synthetic examples and omit credentials, private media, device identifiers, signed links, logs and packages.
+        [Report security concerns privately](https://github.com/tkemmerling/signal-and-imagination-roku/blob/main/SECURITY.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard to maintain?
+      description: Identify the component and explain the impact.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What change would help?
+      description: Describe a small change, alternatives and tradeoffs.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: What could break?
+      description: Consider compatibility, privacy, costs and rollback.
+  - type: textarea
+    id: criteria
+    attributes:
+      label: How will we verify the improvement?
+      description: Describe acceptance criteria and regression checks.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed private data and checked all attachments.
+          required: true

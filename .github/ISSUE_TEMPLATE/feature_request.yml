@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest a change to the channel or its developer tools.
-labels: ["enhancement"]
+labels: ["feature", "needs-triage"]
 body:
   - type: markdown
     attributes:

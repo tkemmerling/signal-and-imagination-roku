@@ -1,0 +1,44 @@
+name: Testing request
+description: Describe a behavior to verify and how to recognize a passing result.
+labels: ["testing", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Use synthetic examples and omit credentials, private media, device identifiers, signed links, logs and packages.
+        [Report security concerns privately](https://github.com/tkemmerling/signal-and-imagination-roku/blob/main/SECURITY.md).
+  - type: textarea
+    id: scope
+    attributes:
+      label: What should be tested?
+      description: Include the release or commit and the behavior that needs evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: What does the test require?
+      description: Distinguish offline simulation, physical hardware and live service requirements.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone repeat the test?
+      description: Use synthetic data. Flag any step that could affect saved data or incur costs.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: What counts as a pass?
+      description: List observable outcomes and explain which checks still need hardware.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed private data and checked all attachments.
+          required: true
