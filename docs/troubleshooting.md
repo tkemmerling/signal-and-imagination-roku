@@ -8,10 +8,31 @@ Start at the first failed step. Keep raw diagnostics private. See [safe reportin
 
 | Symptom | Next check |
 | --- | --- |
-| Missing Python module | Activate the checkout's virtual environment and install [requirements](../requirements.txt) using the same `python` command as the wrapper. |
-| Missing `brs`, `bsc` or `jpeg-js` | Run the tool installer in [installation](installation.md#set-up-the-tools) from the repository root. It installs under `.local`. |
-| Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [local attribution logo](installation.md#supply-the-attribution-logo). |
-| Invalid settings | Check the four exact string fields in [configuration](configuration.md). Keep the example file blank. |
+| Setup or diagnostic script missing | [Check the folder and version](#check-the-folder-and-version). |
+| Wrong PowerShell version | Open PowerShell 7 (`pwsh`) and check `$PSVersionTable.PSVersion`. |
+| Python missing or Microsoft Store opens | Check `Get-Command python.exe -All` and Windows execution aliases. Select Python 3.12 on PATH. |
+| Wrong Node.js version or missing npm | Check `node --version` and `npm.cmd --version`. Select Node.js 22 with npm and reopen PowerShell. |
+| Missing environment or Python module | On `main`, preview [guided setup](installation.md#guided-setup-on-the-development-branch). For v0.15.0 use [manual setup](installation.md#manual-setup). |
+| Project Python not selected | Run `& ./.venv/Scripts/Activate.ps1` from the project root in this shell. |
+| Missing `brs`, `bsc` or `jpeg-js` | Follow [tool installation](installation.md#set-up-the-tools) for your version. Check for conflicts before retrying. |
+| Existing tools conflict or a download failed | Follow [guided setup recovery](#guided-setup-recovery). |
+| Missing or linked package files | Run the [package check](installation.md#check-the-package). Only TMDB mode needs the [attribution logo](installation.md#supply-the-attribution-logo). |
+| Invalid private settings | Look up the [configuration error code](#configuration-errors). |
+| Target hidden in preview | [Review the target privately](configuration.md#review-the-target-privately) on `main`. |
+| Offline tests fail | Start with the [first failed check](#reading-offline-check-results). |
+| Roku developer slot occupied | Leave the channel installed. Review [device storage risks](roku-setup.md#before-installing). |
+
+### Check the folder and version
+
+In PowerShell 7, run these checks from the extracted or cloned directory.
+
+```powershell
+Test-Path ./manifest
+Test-Path ./scripts/setup.ps1
+Test-Path ./scripts/doctor.ps1
+```
+
+If the first result is `False`, open the folder that contains `manifest`. On `main`, all three should return `True`. On the original v0.15.0 tag or ZIP, only the first returns `True`. Use [manual setup](installation.md#manual-setup) for that release. If files are missing from a development checkout, [obtain a fresh copy](installation.md#choose-how-to-obtain-the-source) in a separate directory.
 
 ### Configuration errors
 

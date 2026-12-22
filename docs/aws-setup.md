@@ -2,7 +2,19 @@
 
 [Installation](installation.md) / AWS setup
 
-**Before creating resources**, complete the [package check](installation.md#check-the-package) and review [configuration](configuration.md). The stack assumes an existing bucket. It neither creates a media bucket nor uploads your videos.
+## Local preview
+
+If you only want to develop or test the source, stop after the [offline tests](installation.md#run-offline-tests). To prepare a deployment, complete the [package check](installation.md#check-the-package) and [configure the target](configuration.md). You can review the target locally before signing in to AWS.
+
+```powershell
+& ./scripts/deploy-api.ps1
+```
+
+On `main`, this hides the target. After it passes, run `& ./scripts/deploy-api.ps1 -ShowTarget` privately. The original v0.15.0 preview displays the target by default. Compare the account, region, bucket, stack and metadata mode with your intended deployment. Keep the detailed output private.
+
+A successful preview checks format only. It cannot establish bucket ownership, permissions or resource availability.
+
+> **Live AWS operations begin below.** Creating a bucket, uploading videos, deploying the API and streaming can incur charges. Review the costs and permissions first. The stack expects an existing bucket and leaves media uploads to you.
 
 ## Prepare a private library
 
@@ -25,10 +37,9 @@ Use the [Boto3 credential chain](https://boto3.amazonaws.com/v1/documentation/ap
 
 ```powershell
 $env:AWS_PROFILE = Read-Host 'Configured AWS profile name'
-& .\scripts\deploy-api.ps1
 ```
 
-On the development branch, the local preview hides the target. After it passes, run `& ./scripts/deploy-api.ps1 -ShowTarget` privately to verify the account, region, bucket, stack and metadata mode. The v0.15.0 archive displays the target in the default preview. Never share either detailed output. Review permissions separately for each job.
+Verify that your operator identity matches the intended account. Review permissions separately for each job.
 
 | Job | Scope |
 | --- | --- |
