@@ -33,11 +33,22 @@ git switch -c docs/improve-installation
 
 ### Step 4. Make and test your changes
 
-Follow the [setup instructions](docs/installation.md#verify-prerequisites) in your existing clone. Make your change and run the offline checks. For documentation changes, verify links, examples and affected commands.
+Start from your development branch in PowerShell 7. From the folder containing `manifest`, [preview the installation](docs/installation.md#guided-setup-on-the-development-branch).
 
 ```powershell
+& ./scripts/setup.ps1
+```
+
+Review the plan before installing. Run these commands one at a time. Stop at the first error and consult [troubleshooting](docs/troubleshooting.md).
+
+```powershell
+& ./scripts/setup.ps1 -Apply
+& ./.venv/Scripts/Activate.ps1
+& ./scripts/doctor.ps1
 & ./scripts/check.ps1
 ```
+
+Confirm the checks pass before editing. No AWS account, private settings or Roku is needed for these checks. Make your change, then run `& ./scripts/check.ps1` again. For documentation changes, verify links, examples and affected commands using synthetic data. Keep live deployment and device operations out of offline tests.
 
 ### Step 5. Review and commit
 

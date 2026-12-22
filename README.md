@@ -10,7 +10,7 @@ Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carouse
 
 **[Download source code (ZIP)](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip)** · [Installation guide](docs/installation.md) · [Release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) · [Roadmap](ROADMAP.md)
 
-**New to the project?** Download the source ZIP and follow the installation guide. You can run the offline checks without AWS credentials, a media library or a Roku.
+For the published ZIP, follow [manual setup](docs/installation.md#manual-setup). For the latest development tools, start with the [Quick Start](#quick-start).
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
@@ -18,27 +18,88 @@ Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carouse
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
-## Start here
+## Quick Start
 
-**Try the project on a PC.** You need Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. Git is optional if you download the ZIP. [Install the tools](docs/installation.md#set-up-the-tools), then run the [local checks](#local-checks).
+Run the development checks on a Windows PC. You can work on the code without AWS credentials, a media library or a Roku.
+
+### Choose your version
+
+| Source | Setup path |
+| --- | --- |
+| [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) to reproduce the published preview. |
+| [Development branch](https://github.com/tkemmerling/signal-and-imagination-roku/tree/main) | Follow the guided steps below to try the latest tools. |
+
+**Requirements.** Use Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. You need internet access for downloads. Git is optional for ZIP users.
+
+### 1. Get the development source
+
+[Download the main branch ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) and [extract it](docs/installation.md#option-a-download-the-zip), or clone the project with Git.
+
+```powershell
+git clone https://github.com/tkemmerling/signal-and-imagination-roku.git
+Set-Location signal-and-imagination-roku
+```
+
+### 2. Preview setup
+
+In PowerShell 7, open the folder containing `manifest`. Run the preview and review what it would create, install or reuse. It makes no changes.
+
+```powershell
+& ./scripts/setup.ps1
+```
+
+### 3. Install the tools
+
+If the plan looks right, install the local dependencies. Stop if any step fails and see [troubleshooting](docs/troubleshooting.md).
+
+```powershell
+& ./scripts/setup.ps1 -Apply
+```
+
+### 4. Activate the Python environment
+
+Repeat this step each time you open a new PowerShell session.
+
+```powershell
+& .\.venv\Scripts\Activate.ps1
+```
+
+### 5. Verify the installation
+
+```powershell
+& ./scripts/check.ps1
+```
+
+Look for a successful exit and these final lines.
+
+```text
+All offline checks passed.
+Physical Roku testing and cloud deployment were skipped.
+```
+
+**You can stop here.** Your development environment is ready. The [local checks](#local-checks) simulate device state and cloud services. They cannot confirm TV rendering, audio or playback on hardware.
+
+## What would you like to do next?
+
+| Goal | Guide |
+| --- | --- |
+| Understand how video reaches the Roku | [Architecture](docs/architecture.md) |
+| Check local tools or resolve a failure | [Command reference](docs/installation.md#command-reference) · [Troubleshooting](docs/troubleshooting.md) |
+| Configure a private library | [Configuration](docs/configuration.md) · [Validate settings](docs/configuration.md#verify-the-target-locally) |
+| Prepare storage and deploy the API | [AWS setup](docs/aws-setup.md) |
+| Add optional artwork | [TMDB posters](docs/tmdb-setup.md) · [Authorized carousel artwork](scripts/carousel.md) |
+| Verify playback on a dedicated device | [Roku setup](docs/roku-setup.md#before-installing) |
+| Help improve the project | [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Report a vulnerability](SECURITY.md) |
+
+## Operating your own channel
 
 **Watch your own videos.** You need a private S3 bucket, the authenticated API and a Roku in developer mode. AWS charges may apply. The six-digit PIN gates the interface. The API uses a separate device credential to issue temporary links, and video streams directly from S3. Your PIN record, progress and ratings stay on the Roku.
 
 Filename browsing works without TMDB. If you want posters, choose an [artwork mode](docs/configuration.md#metadata-modes) before deploying.
 
-| Step | Guide |
-| --- | --- |
-| 1. See how the Roku, API and bucket work together | [Architecture](docs/architecture.md) |
-| 2. Choose a deployment target and protect local settings | [Configuration](docs/configuration.md) |
-| 3. Prepare a private library and deploy the API | [AWS setup](docs/aws-setup.md) |
-| 4. Optionally add artwork | [TMDB images](docs/tmdb-setup.md) or [authorized carousel textures](scripts/carousel.md) |
-| 5. Install on a test Roku and check playback | [Roku setup](docs/roku-setup.md) |
-
-If a step fails, see [troubleshooting](docs/troubleshooting.md). Never share a configured channel ZIP. It contains your device credential.
+Keep `.local/` private. Never share a configured channel ZIP. It contains your device credential.
 
 ## Local checks
-
-On the development branch, preview [guided setup](docs/installation.md#guided-setup-on-the-development-branch) with `& ./scripts/setup.ps1`. Add `-Apply` to install the local tools. For the v0.15.0 download, use [manual setup](docs/installation.md#set-up-the-tools).
 
 From the repository root, with the Python environment active, run the following command in PowerShell 7.
 
@@ -51,8 +112,6 @@ This runs syntax checks, Python suites including setup diagnostics, the carousel
 Before a release, follow the [release checklist](docs/release-checks.md). TV rendering, actual device storage and live playback require separate verification.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the same checks on Windows for pushes, pull requests and manual runs. It also checks workflow syntax, scans fetched Git history for secrets with redacted output and audits dependencies against public advisory databases. These extra steps require network access. The workflow has read-only repository access and no deployment step.
-
-When you have a private [configuration](docs/configuration.md), run `& ./scripts/doctor.ps1 -CheckConfig` on the development branch. This checks local settings without showing the deployment target. The default diagnostic and guided setup work without a configuration file.
 
 ## Remote controls
 

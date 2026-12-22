@@ -63,7 +63,7 @@ Protect the entire checkout from untrusted writes. Keep backups of the deploymen
 
 ## Verify the target locally
 
-On the development branch, run these commands in PowerShell 7. Stop if a check fails.
+On `main`, activate the project Python environment, then run these commands one at a time in PowerShell 7. If either fails, correct the problem before continuing.
 
 ```powershell
 & ./scripts/doctor.ps1 -CheckConfig
@@ -71,6 +71,34 @@ On the development branch, run these commands in PowerShell 7. Stop if a check f
 ```
 
 The first command adds configuration validation to the development checks. The second previews the configuration alone. Neither needs AWS credentials or a Roku. Both hide the account, bucket, stack and configured region. Exit code 1 indicates failure. Correct the [reported fields](troubleshooting.md#configuration-errors) and rerun. The validator leaves the file unchanged.
+
+### Reading the results
+
+With a valid target and `metadata` set to `off`, the local preview prints the following.
+
+```text
+[PASS] Configuration validated locally.
+[PASS] JSON structure, required fields, account, region, bucket and stack formats.
+Target details hidden. Use -ShowTarget with deploy-api.ps1 for private review.
+Metadata mode: off
+AWS credentials, ownership and availability were not checked. No AWS or Roku connection attempted.
+```
+
+A four-field configuration also works. The preview reports that metadata defaults to `off`. A `CFG202` warning permits validation to succeed, but confirm the bucket before deployment.
+
+For example, a numeric account, uppercase region and unsupported metadata mode produce these errors together.
+
+```text
+[FAIL] CFG102 Account must be a string containing exactly 12 digits.
+[FAIL] CFG104 Region must be a lowercase region such as us-east-1.
+[FAIL] CFG109 Metadata must be off, tmdb or owned.
+3 configuration errors found.
+See docs/configuration.md and docs/troubleshooting.md.
+```
+
+Correct each [reported error](troubleshooting.md#configuration-errors) in the private file, save it and rerun the check. Do not paste the file into a public issue.
+
+### Review the target privately
 
 For a private comparison with your intended deployment, run `& ./scripts/deploy-api.ps1 -ShowTarget`. Keep this output out of screenshots and issues. The switch cannot be combined with `-Apply`. Continue to [AWS setup](aws-setup.md) only after reviewing the target.
 

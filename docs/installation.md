@@ -2,9 +2,13 @@
 
 [Project overview](../README.md) / Installation
 
-Start with the source and offline checks. You can complete these steps without a TV, cloud account or media library.
+Choose the instructions that match your source. Both paths end with offline tests. You can finish them without a cloud account, media library or Roku.
 
-For the [v0.15.0 developer preview](../CHANGELOG.md), start with a fresh copy of the source. For device testing, choose a Roku with an empty developer slot. If your only Roku has an installation you want to keep, stop after the offline checks. See [registry risks](roku-setup.md#before-installing).
+| Your source | Next step |
+| --- | --- |
+| Latest `main` ZIP or development clone | [Preview guided setup](#guided-setup-on-the-development-branch) |
+| v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
+| No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
 
 ## System requirements
 
@@ -21,18 +25,13 @@ You need an internet connection to download dependencies. Offline checks require
 
 ## Choose how to obtain the source
 
-If you already have the source, open PowerShell 7 in the directory containing [manifest](../manifest) and [verify prerequisites](#verify-prerequisites). Otherwise, choose one option below.
+Choose one option. Use a fresh directory for each checkout.
 
 ### Option A. Download the ZIP
 
-**Recommended for first-time users.**
-
-1. [Download the v0.15.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip).
-2. Open File Explorer and locate the downloaded ZIP.
-3. Right-click the ZIP and select **Extract All**. Choose a new folder.
-4. Open the extracted `signal-and-imagination-roku-0.15.0` directory.
-5. Confirm it contains `manifest`, `README.md`, `components`, `scripts` and `source`.
-6. Open PowerShell 7 in that directory.
+1. Download the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) for guided setup or the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) for the published preview.
+2. In File Explorer, right-click the ZIP and select **Extract All**.
+3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
 Both commands below should return `True`.
 
@@ -66,11 +65,9 @@ Set-Location signal-and-imagination-roku
 
 ## Verify prerequisites
 
-On the development branch, run `& ./scripts/doctor.ps1` from the project root for a read-only check. Expect missing local tools on a fresh checkout. Follow the setup steps below, activate the project environment and run the command again. Exit code 0 means the prerequisites were detected. Exit code 1 means a required check failed.
+On `main`, [guided setup](#guided-setup-on-the-development-branch) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
 
-The diagnostic checks tool versions, npm availability, Python module discovery, local JavaScript tool files and the default package list. It skips deployment settings and optional artwork. Run the offline tests to verify that the tools work together.
-
-For the v0.15.0 archive or tag, use the manual checks below. These also work on the development branch.
+For the v0.15.0 archive or a manual installation, run these commands from the project root.
 
 ```powershell
 $PSVersionTable.PSVersion
@@ -95,11 +92,12 @@ Review the plan. `CREATE` includes the Python environment and its packages. `INS
 
 ```powershell
 & ./scripts/setup.ps1 -Apply
-& .\.venv\Scripts\Activate.ps1
-& ./scripts/check.ps1
+& ./.venv/Scripts/Activate.ps1
 ```
 
-Apply checks the plan again. It uses the project Python interpreter, the existing requirements and constraints, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
+Continue to [Run offline tests](#run-offline-tests). Skip manual setup if you used the installer.
+
+`setup.ps1 -Apply` checks the plan again. It uses the project Python interpreter, the existing requirements and constraints, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
 
 Use `& ./scripts/setup.ps1 -Help` for usage. Exit code 0 means the requested preview or installation succeeded. Exit code 1 indicates a failure. A successful preview does not guarantee that downloads will succeed. See [installer recovery](troubleshooting.md#guided-setup-recovery) for conflicts or interrupted downloads.
 
@@ -128,7 +126,34 @@ With the virtual environment active, run the [local checks](../README.md#local-c
 & ./scripts/check.ps1
 ```
 
-A successful run includes Python suites ending in `OK`, passing carousel and device-state tests, and BrightScript validation without errors. The Python tests also verify the default package in memory. These checks use simulated devices and temporary fixtures.
+On `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
+
+> **You can stop here.** You can develop and contribute after these checks pass. The rest of this guide is for operators preparing a media service. If your only Roku has a channel you rely on, leave it installed. See [device storage risks](roku-setup.md#before-installing).
+
+## Command reference
+
+Run commands from the project root in PowerShell 7. This table describes `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
+
+| Command | Purpose | Effect |
+| --- | --- | --- |
+| `./scripts/setup.ps1 -Help` | Show installer options | Read-only |
+| `./scripts/setup.ps1` | Preview local dependencies | Read-only |
+| `./scripts/setup.ps1 -Apply` | Install and verify tools | Local writes and package downloads |
+| `./scripts/doctor.ps1` | Check development readiness | Read-only |
+| `./scripts/doctor.ps1 -CheckConfig` | Also check private settings | Read-only |
+| `./scripts/check.ps1` | Run offline tests | Local test files and temporary fixtures |
+| `./scripts/deploy-api.ps1` | Check configuration alone | Read-only, hides target values |
+| `./scripts/deploy-api.ps1 -ShowTarget` | Review the intended target privately | Read-only, sensitive output |
+
+## From local checks to live operation
+
+| Stage | What you need | Potential AWS charges |
+| --- | --- | --- |
+| Development, tests and local configuration checks | Your PC and internet for initial downloads | None |
+| Storage and live API deployment | AWS account and authorized credentials | Yes |
+| Physical playback verification | Configured service and a dedicated test Roku | Yes, including data transfer |
+
+Keep `.local/` private. Never publish your configured package. Review the [configuration guide](configuration.md) before choosing artwork or preparing a deployment.
 
 ## Supply the attribution logo
 
