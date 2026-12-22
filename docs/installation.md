@@ -6,7 +6,7 @@ Choose the instructions that match your source. Both paths end with offline test
 
 | Your source | Next step |
 | --- | --- |
-| Latest `main` ZIP or development clone | [Preview guided setup](#guided-setup-on-the-development-branch) |
+| v0.16.0 source or latest `main` checkout | [Preview guided setup](#guided-setup) |
 | v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
 | No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
 
@@ -29,7 +29,7 @@ Choose one option. Use a fresh directory for each checkout.
 
 ### Option A. Download the ZIP
 
-1. Download the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) for guided setup or the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) for the published preview.
+1. For guided setup, use your v0.16.0 source ZIP or download the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip). For manual setup, download the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip).
 2. In File Explorer, right-click the ZIP and select **Extract All**.
 3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
@@ -42,7 +42,7 @@ Test-Path .\scripts\check.ps1
 
 > Do not upload the downloaded source ZIP to your Roku. The installation tools create a configured package later in the setup process.
 
-### Option B. Clone the published version
+### Option B. Clone the v0.15.0 preview
 
 **Recommended for developers who want a reproducible checkout.** Run these commands from the parent directory where you want to keep the project.
 
@@ -65,7 +65,7 @@ Set-Location signal-and-imagination-roku
 
 ## Verify prerequisites
 
-On `main`, [guided setup](#guided-setup-on-the-development-branch) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
+On v0.16.0 and `main`, [guided setup](#guided-setup) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
 
 For the v0.15.0 archive or a manual installation, run these commands from the project root.
 
@@ -80,7 +80,7 @@ Confirm that the installed versions match the [system requirements](#system-requ
 
 ## Set up the tools
 
-### Guided setup on the development branch
+### Guided setup
 
 Use PowerShell 7 on Windows from a trusted checkout. Preview first. This command checks prerequisites, the default package list and local tool versions without installing packages or contacting registries.
 
@@ -114,7 +114,7 @@ python -m pip install --only-binary=:all: -r requirements.txt -c tools/requireme
 & ./scripts/install-tools.ps1
 ```
 
-The npm helper uses the manifest and lockfile in `tools/`. On the development branch, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
+The npm helper uses the manifest and lockfile in `tools/`. On v0.16.0 and `main`, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
 
 Reactivate `.venv` when opening a new shell. Run all commands in these guides from the repository root. The wrappers resolve `python` from your active environment.
 
@@ -126,13 +126,13 @@ With the virtual environment active, run the [local checks](../README.md#local-c
 & ./scripts/check.ps1
 ```
 
-On `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
+On v0.16.0 and `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
 
 > **You can stop here.** You can develop and contribute after these checks pass. The rest of this guide is for operators preparing a media service. If your only Roku has a channel you rely on, leave it installed. See [device storage risks](roku-setup.md#before-installing).
 
 ## Command reference
 
-Run commands from the project root in PowerShell 7. This table describes `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
+Run commands from the project root in PowerShell 7. This table describes v0.16.0 and `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
 
 | Command | Purpose | Effect |
 | --- | --- | --- |

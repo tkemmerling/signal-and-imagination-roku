@@ -6,15 +6,17 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-## v0.15.0 Developer Preview
+## v0.16.0 Developer Preview candidate
 
-**[Download source code (ZIP)](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip)** · [Installation guide](docs/installation.md) · [Release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) · [Roadmap](ROADMAP.md)
+Guided setup checks your Windows tools, installs missing dependencies and reports incomplete installations. You can also [validate your configuration](docs/configuration.md#verify-the-target-locally) locally before deployment.
 
-For the published ZIP, follow [manual setup](docs/installation.md#manual-setup). For the latest development tools, start with the [Quick Start](#quick-start).
+**[Download the v0.15.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip)** · [Installation guide](docs/installation.md) · [v0.15.0 release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) · [Roadmap](ROADMAP.md)
+
+For the v0.15.0 ZIP, follow [manual setup](docs/installation.md#manual-setup). For v0.16.0 or `main`, follow the [Quick Start](#quick-start).
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** This preview has not been tested on a physical Roku. Use an empty developer slot for a fresh install. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** This preview has not been tested on a physical Roku. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
@@ -27,11 +29,13 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 | Source | Setup path |
 | --- | --- |
 | [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) to reproduce the published preview. |
-| [Development branch](https://github.com/tkemmerling/signal-and-imagination-roku/tree/main) | Follow the guided steps below to try the latest tools. |
+| v0.16.0 source or [development branch](https://github.com/tkemmerling/signal-and-imagination-roku/tree/main) | Follow the guided steps below to try the latest tools. |
 
 **Requirements.** Use Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. You need internet access for downloads. Git is optional for ZIP users.
 
-### 1. Get the development source
+### 1. Get the source
+
+If you already extracted v0.16.0, open the folder containing `manifest` and continue to step 2.
 
 [Download the main branch ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) and [extract it](docs/installation.md#option-a-download-the-zip), or clone the project with Git.
 
@@ -138,7 +142,7 @@ On the carousel, Back clears the letter filter first, then exits search if activ
 
 ## Project information
 
-See the manifest for [Build 0.15.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
+See the manifest for [Build 0.16.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
 
 ## License
 

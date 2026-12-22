@@ -63,7 +63,7 @@ Protect the entire checkout from untrusted writes. Keep backups of the deploymen
 
 ## Verify the target locally
 
-On `main`, activate the project Python environment, then run these commands one at a time in PowerShell 7. If either fails, correct the problem before continuing.
+On v0.16.0 and `main`, activate the project Python environment, then run these commands one at a time in PowerShell 7. If either fails, correct the problem before continuing.
 
 ```powershell
 & ./scripts/doctor.ps1 -CheckConfig
