@@ -97,7 +97,7 @@
             <Animation id="synopsisScroll" easeFunction="linear" repeat="true" />
             <Timer id="starTimer" duration="0.65" repeat="false" />
         </Group>
-        <Video id="player" width="1280" height="720" visible="false" notificationInterval="5" />
+        <Video id="player" width="1280" height="720" visible="false" notificationInterval="1" />
         <PrivateChannelPin id="pinGate" />
     </children>
 </component>
