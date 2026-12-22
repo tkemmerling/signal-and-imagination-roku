@@ -29,7 +29,7 @@ Choose one option. Use a fresh directory for each checkout.
 
 ### Option A. Download the ZIP
 
-1. For guided setup, use your v0.16.0 source ZIP or download the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip). For manual setup, download the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip).
+1. Download the [v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) for guided setup. For the latest changes, choose the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip). For the previous release, use the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) and follow [manual setup](#manual-setup).
 2. In File Explorer, right-click the ZIP and select **Extract All**.
 3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
@@ -42,17 +42,19 @@ Test-Path .\scripts\check.ps1
 
 > Do not upload the downloaded source ZIP to your Roku. The installation tools create a configured package later in the setup process.
 
-### Option B. Clone the v0.15.0 preview
+### Option B. Clone the v0.16.0 preview
 
 **Recommended for developers who want a reproducible checkout.** Run these commands from the parent directory where you want to keep the project.
 
 ```powershell
-git clone --branch v0.15.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
+git clone --branch v0.16.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
 Set-Location signal-and-imagination-roku
 git describe --tags --exact-match
 ```
 
-The last command should print `v0.15.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
+The last command should print `v0.16.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
+
+Continue to [guided setup](#guided-setup). To reproduce the previous release in a fresh directory, substitute `v0.15.0` in the clone command, confirm that tag and follow [manual setup](#manual-setup).
 
 ### Option C. Clone the development version
 
