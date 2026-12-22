@@ -1,6 +1,6 @@
 name: Bug report
 description: Report a reproducible problem with setup, browsing or playback.
-labels: ["bug"]
+labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
@@ -32,6 +32,17 @@ body:
     attributes:
       label: Relevant software versions or Roku model
       description: Leave out serial numbers, addresses and account details.
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this happen?
+      options:
+        - Every time
+        - Sometimes
+        - Only once
+        - Unknown
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:

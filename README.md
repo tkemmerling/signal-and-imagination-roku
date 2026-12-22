@@ -144,6 +144,23 @@ Before a release, follow the [release checklist](docs/release-checks.md). TV ren
 
 On the carousel, Back clears the letter filter first, then exits search if active. With neither active it can exit the channel. The alphabet uses the displayed title. Search matches words or parts of words in the filename without its extension, ignoring case and accents. A TMDB title can differ from the searchable filename.
 
+## Issues and feature requests
+
+Search [existing issues](https://github.com/tkemmerling/signal-and-imagination-roku/issues) before opening a new one. Include the build or commit, steps to reproduce a problem and the result you expected. For a feature, describe what you want to accomplish and how you would verify it.
+
+| I want to | Where to go |
+| --- | --- |
+| Report a problem | [Bug report](https://github.com/tkemmerling/signal-and-imagination-roku/issues/new?template=bug_report.yml) |
+| Suggest a change | [Feature request](https://github.com/tkemmerling/signal-and-imagination-roku/issues/new?template=feature_request.yml) |
+| Request testing or maintenance | [Choose an issue form](https://github.com/tkemmerling/signal-and-imagination-roku/issues/new/choose) |
+| Follow development | [Development Board](https://github.com/users/tkemmerling/projects/2/views/1) |
+| Review planned releases | [Milestones](https://github.com/tkemmerling/signal-and-imagination-roku/milestones) and [roadmap](ROADMAP.md) |
+| Contribute code | [Contributing guide](CONTRIBUTING.md) |
+
+We track work in GitHub Issues. The project board shows progress through **Backlog → Planned → In Progress → Testing → In Review → Done**. Milestones group work by target release. An issue can stay open after a pull request merges if it still needs physical testing.
+
+Use synthetic examples. Keep PINs, passwords, tokens, signed links, device identifiers, private media names, raw logs and configured channel ZIPs out of public posts. [Report security concerns privately](SECURITY.md).
+
 ## Project information
 
 See the manifest for [Build 0.16.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
