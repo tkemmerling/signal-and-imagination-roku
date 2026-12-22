@@ -35,6 +35,9 @@ try {
     Write-Output '[PASS] Metadata and simulated artwork publication'
     python -B scripts/test-verify-playback.py
     Write-Output '[PASS] Simulated playback verification'
+    python -B scripts/test-playback-urls.py
+    Write-Output '[PASS] Playback signing and simulated link expiration'
+    & ./scripts/test-playback-recovery.ps1
     & ./scripts/test-turns.ps1
     & ./scripts/test-state.ps1
     & ./.local/node_modules/.bin/bsc.cmd --create-package false --copy-to-staging false --files "manifest" "source/**/*" "components/**/*"

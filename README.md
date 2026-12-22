@@ -117,6 +117,10 @@ From the repository root, with the Python environment active, run the following 
 
 This runs syntax checks, Python suites including setup diagnostics, the carousel and device-state tests, and BrighterScript validation. It builds the default package in memory with fake settings and compares the contents to the checkout. The state tests simulate PIN lockout, playback checkpoints, resume, watched status and ratings.
 
+The playback tests call the local API handler with a fake signer and clock. They model a transfer that continues across link expiration and new requests that fail after the link or signing credentials expire. No media service is contacted.
+
+The BrightScript tests check that Resume and Start over request a new link for the selected version. A player error returns to the library without an automatic retry. Reopening the movie can resume from the last saved checkpoint, so recent progress may be lost. These tests simulate player events and cannot establish when a Roku opens a new connection during a seek.
+
 Before a release, follow the [release checklist](docs/release-checks.md). TV rendering, actual device storage and live playback require separate verification.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the same checks on Windows for pushes, pull requests and manual runs. It also checks workflow syntax, scans fetched Git history for secrets with redacted output and audits dependencies against public advisory databases. These extra steps require network access. The workflow has read-only repository access and no deployment step.
