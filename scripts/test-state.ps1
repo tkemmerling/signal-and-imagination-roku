@@ -2,12 +2,15 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
 try {
+    [xml]$scene = Get-Content components/PrivateChannelScene.xml -Raw
+    $player = $scene.SelectSingleNode("//Video[@id='player']")
+    if ($player.notificationInterval -ne '1') { throw 'Expected one-second video position notifications' }
     $code = Get-Content scripts/test-state.brs -Raw
     $routines = @{
         PrivateChannelPin = 'CheckPin', 'StorePinRecord', 'PinEntryBlocked'
         MovieProgress = 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
             'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
-        PrivateChannelScene = 'OnPlayerState'
+        PrivateChannelScene = 'OnPlayerState', 'OnKeyEvent'
         VideoRatings = 'SaveRating', 'VideoRatingId', 'ToggleRating', 'RatingFor'
     }
     foreach ($component in $routines.Keys) {
