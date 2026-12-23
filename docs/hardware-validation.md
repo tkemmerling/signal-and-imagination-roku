@@ -1,0 +1,51 @@
+# Roku hardware validation
+
+[Project overview](../README.md) / [Roku setup](roku-setup.md) / Hardware validation
+
+**The public v0.16.0 Developer Preview and a fresh build from main remain unverified on hardware.** Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
+
+## Test scope
+
+On December 22 and 23, 2026, we tested private development builds on one Roku TV (C134X, Roku OS 16.0.4 build 853). The channel used a separate registry namespace, a synthetic catalog and bundled clips. We sent remote commands over the local network and checked screens, player positions and selected console messages. A viewer assessed picture and sound on the TV.
+
+A pass applies only to the build and conditions listed. Failed means we observed an incorrect result. Blocked means a prerequisite prevented the check. Untested means we did not run that scenario.
+
+## Results
+
+The following results are for Lab C.3 (0.16.149) on December 23 unless otherwise stated.
+
+| Check | Result | Observation |
+| --- | --- | --- |
+| In-place installation | Passed | The installer accepted the update from Lab C.1 and the installed checksum matched. |
+| Unlock and startup | Passed | The existing test PIN opened the library after app relaunch and again after a normal TV restart. |
+| Navigation | Passed | All 12 titles in the test collection appeared, including a text-only card. The carousel wrapped and Back restored All after an empty letter filter. |
+| Search | Passed | Orbit appeared as one title with two versions. Back from a search with no matches restored browsing. |
+| Error recovery | Passed | Injected playback, search and catalog errors allowed retry or return to browsing. An invalid page left the prior shelf visible. |
+| Video playback | Passed | Resume continued each version near its saved position. Start over began each within 0.1 seconds of zero. Player positions advanced and the viewer saw moving video. |
+| Audio | Passed | The viewer heard a tone on both versions with no obvious sync issue. We did not measure audio levels or sync. |
+| Resume | Passed | All six pause and Back trials were within two seconds of the paused position. The largest difference was 1.336 seconds. |
+| Completion | Passed | An already watched clip finished naturally and offered Play. It remained watched. Only Orbit appeared in Continue Watching. |
+| Ratings and progress after upgrade | Passed | Short retained a positive vote and 0:18, Long a negative vote and 0:41. Only Short appeared in Favorites. These values survived relaunch and a normal TV restart. |
+| Fresh installation and initial PIN setup with public source | Untested | The developer slot was already occupied. See [#13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13). |
+| Live streaming, handheld playback controls and manual seeking | Untested | Bundled clips and network controls covered a narrower path. See [#15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15). |
+
+After dismissing a simulated refresh failure, navigation at about 55 seconds produced no new refresh completion marker. Navigation at about 62 seconds produced one. OK also retried immediately in a separate trial. These observations bracket the automatic retry interval. The exact threshold, natural 50-minute expiry and real service outages remain unverified.
+
+## Upgrade history
+
+| Date in 2026 | Build | Check | Result |
+| --- | --- | --- | --- |
+| Dec 22 | Lab C (0.16.146) | Read saved PIN on relaunch | Failed. The channel rejected an existing record despite a matching package checksum. |
+| Dec 22 | Lab C (0.16.146) | Browse after relaunch | Blocked. The channel stayed locked and the catalog remained hidden. |
+| Dec 23 | Lab C.1 (0.16.147) | Reproduce the validation failure | Passed. A diagnostic control reproduced the difference between an integer and a boxed integer counter. |
+| Dec 23 | Lab C.3 (0.16.149) | Read the existing record after updating C.1 | Passed. The corrected validator accepted the saved record. |
+
+The original Lab B to C installation record is incomplete. We could not reconstruct the two immediate preflight checks or confirm the number of upload acknowledgements. Later tests cannot fill those gaps. Lab C.2 was never installed.
+
+The counter validation regression arose during development after v0.16.0. [PR #26](https://github.com/tkemmerling/signal-and-imagination-roku/pull/26) addressed [#25](https://github.com/tkemmerling/signal-and-imagination-roku/issues/25). The private build exercised the correction before merge. We did not install the merged source separately.
+
+## Limits and follow-up
+
+- Preserved screen values do not demonstrate recovery from erased, damaged or inaccessible registry data. See [registry risks](roku-setup.md#before-installing) and [#16](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16).
+- First completion of a previously unwatched file, other Roku models and other firmware versions remain untested in this run.
+- For additional device reports, follow the [authorized device checklist](release-checks.md#authorized-device-review) and the reporting criteria in [#18](https://github.com/tkemmerling/signal-and-imagination-roku/issues/18).

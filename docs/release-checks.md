@@ -23,4 +23,6 @@ Use a demonstration library and an authorized development device. Follow [Roku s
 - Confirm moving picture and sound. Pause after five seconds, return to browsing and reopen the same version. Verify that the other version has independent progress.
 - Toggle a rating and reopen the channel. Check the saved rating, Favorites and resume position. Finish one test video and confirm that only its resume entry disappears and it is marked watched.
 
+Update the [hardware test results](hardware-validation.md) with the date, model, OS build, source revision or app build, installation path, media source and control method. Separate observed results from blocked and untested checks. Link outstanding issues and omit device identifiers, private captures and credentials.
+
 The offline harness substitutes an in-memory registry, clock and PIN digest. It cannot establish physical device persistence, digest support, rendering or playback. Record unresolved checks before deciding whether to publish.
