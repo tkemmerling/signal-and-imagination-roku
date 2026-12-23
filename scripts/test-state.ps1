@@ -7,7 +7,7 @@ try {
     if ($player.notificationInterval -ne '1') { throw 'Expected one-second video position notifications' }
     $code = Get-Content scripts/test-state.brs -Raw
     $routines = @{
-        PrivateChannelPin = 'StartPinEntry', 'HasValidPinRecord', 'StopPinEntry', 'OnPinChanged',
+        PrivateChannelPin = 'StartPinEntry', 'HasValidPinRecord', 'IsPinIntegerType', 'StopPinEntry', 'OnPinChanged',
             'SetUpPin', 'CheckPin', 'StorePinRecord', 'PinEntryBlocked'
         MovieProgress = 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
             'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
@@ -36,7 +36,7 @@ try {
         $ids = $lines -cmatch '^FAIL PIN-[0-9]{2}$'
         throw "State checks failed or produced unexpected output. $ids"
     }
-    Write-Output '[PASS] PIN-01 through PIN-36 including playback and rating checks'
+    Write-Output '[PASS] PIN-01 through PIN-40 including playback and rating checks'
 } finally {
     Pop-Location
 }

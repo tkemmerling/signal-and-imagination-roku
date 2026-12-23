@@ -49,11 +49,16 @@ function HasValidPinRecord(record as Dynamic) as Boolean
     if GetInterface(record.salt, "ifString") = invalid or GetInterface(record.hash, "ifString") = invalid then return false
     if Len(record.salt) <> 36 or Len(record.hash) <> 64 then return false
     for each counter in [record.failures, record.blockedUntil]
-        kind = LCase(Type(counter))
-        if kind <> "integer" and kind <> "longinteger" and kind <> "roint" and kind <> "rolonginteger" then return false
+        if not IsPinIntegerType(Type(counter)) then return false
         if counter < 0 then return false
     end for
     return record.failures < 5
+end function
+
+' A Roku can report Integer fields as roInteger during array iteration.
+function IsPinIntegerType(typeName as String) as Boolean
+    kind = LCase(typeName)
+    return kind = "integer" or kind = "longinteger" or kind = "roint" or kind = "rointeger" or kind = "rolonginteger"
 end function
 
 sub OnPinChanged()
