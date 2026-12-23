@@ -29,12 +29,9 @@ sub FetchMovieApi()
     if started
         event = Wait(15000, port)
         if Type(event) = "roUrlEvent"
-            body = ParseJson(event.GetString())
-            if event.GetResponseCode() = 200 and body <> invalid
+            if event.GetResponseCode() = 200
                 result.message = ""
-                result.data = body
-            else if body <> invalid and body.error <> invalid
-                result.message = body.error
+                result.data = ParseJson(event.GetString())
             end if
         else
             transfer.AsyncCancel()
