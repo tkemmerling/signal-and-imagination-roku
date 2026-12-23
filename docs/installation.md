@@ -132,6 +132,8 @@ On v0.16.0 and `main`, expect exit code 0 and `All offline checks passed.` The o
 
 > **You can stop here.** You can develop and contribute after these checks pass. The rest of this guide is for operators preparing a media service. If your only Roku has a channel you rely on, leave it installed. See [device storage risks](roku-setup.md#before-installing).
 
+Before choosing a device, review the [hardware test results](hardware-validation.md). The offline checks cannot verify installation, playback or saved data on your Roku.
+
 ## Command reference
 
 Run commands from the project root in PowerShell 7. This table describes v0.16.0 and `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.

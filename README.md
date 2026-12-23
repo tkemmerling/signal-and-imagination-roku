@@ -16,7 +16,7 @@ Follow the [Quick Start](#quick-start) for guided setup on Windows.
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** This preview has not been tested on a physical Roku. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** The public v0.16.0 preview remains unverified on hardware. See the [results from a private test build](docs/hardware-validation.md) on one Roku TV. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 

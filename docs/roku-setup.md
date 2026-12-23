@@ -6,7 +6,9 @@
 
 Use this developer preview for a fresh install on a test Roku with an empty developer slot. If the slot is occupied, leave that installation in place. Do not uninstall it or change developer keys to try this preview.
 
-Roku stores [registry data by developer ID](https://developer.roku.com/dev/docs/roregistry). The installer checks the archive name and verifies an upload checksum. Neither check guarantees that the updated app can still access your saved PIN, playback history or ratings. Physical upgrades are unverified. This project provides no registry backup or restore tool.
+Roku stores [registry data by developer ID](https://developer.roku.com/dev/docs/roregistry). The installer checks the archive name and verifies an upload checksum. Neither check guarantees that the updated app can still access your saved PIN, playback history or ratings. Upgrades of the public package remain unverified.
+
+In [one private upgrade test](hardware-validation.md#upgrade-history), the upload passed its checksum check but the channel could not read a saved PIN record. This project provides no registry backup or restore tool. Reinstalling an earlier package cannot guarantee recovery of your data.
 
 If a previously configured device unexpectedly asks you to choose a PIN, stop without entering digits. A setup prompt alone cannot tell you whether prior records were erased or are inaccessible.
 
