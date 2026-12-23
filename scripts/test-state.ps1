@@ -7,7 +7,8 @@ try {
     if ($player.notificationInterval -ne '1') { throw 'Expected one-second video position notifications' }
     $code = Get-Content scripts/test-state.brs -Raw
     $routines = @{
-        PrivateChannelPin = 'CheckPin', 'StorePinRecord', 'PinEntryBlocked'
+        PrivateChannelPin = 'StartPinEntry', 'HasValidPinRecord', 'StopPinEntry', 'OnPinChanged',
+            'SetUpPin', 'CheckPin', 'StorePinRecord', 'PinEntryBlocked'
         MovieProgress = 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
             'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
         PrivateChannelScene = 'OnPlayerState', 'OnKeyEvent'
@@ -22,10 +23,20 @@ try {
         }
     }
     $code | Set-Content .local/check-state.brs -Encoding utf8NoBOM
-    $result = & .local/node_modules/.bin/brs.cmd .local/check-state.brs
-    $checks = $result | Where-Object { $_ -notmatch '^Movie (progress saved at |marked watched\.)' }
-    if ($LASTEXITCODE -ne 0 -or ($checks -join '') -ne 'complete') { throw "State checks failed: $checks" }
-    Write-Output '[PASS] PIN, playback and rating checks'
+    # PIN-34. Reject unexpected diagnostics without echoing their contents.
+    $PSNativeCommandUseErrorActionPreference = $false
+    [string[]]$lines = @(& .local/node_modules/.bin/brs.cmd .local/check-state.brs 2>&1)
+    $warning = "Warning: XML component 'MovieApiTask' extends unknown component 'Task'. Ignoring extension."
+    $allowed = '^(Signal and Imagination PIN (setup|unlock) required\.|Movie progress saved at +[0-9]+ seconds\.|Movie marked watched\.|complete)$'
+    # PIN-05 passes a single truncated object to the pinned Node interpreter.
+    $parseError = "BRIGHTSCRIPT: ERROR: ParseJSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+    $unexpected = @($lines | Where-Object { $_ -cne $warning -and $_ -cnotmatch $allowed })
+    $expectedError = $unexpected.Count -eq 1 -and $unexpected[0] -ceq $parseError
+    if ($LASTEXITCODE -ne 0 -or -not $expectedError -or $lines[-1] -cne 'complete') {
+        $ids = $lines -cmatch '^FAIL PIN-[0-9]{2}$'
+        throw "State checks failed or produced unexpected output. $ids"
+    }
+    Write-Output '[PASS] PIN-01 through PIN-36 including playback and rating checks'
 } finally {
     Pop-Location
 }

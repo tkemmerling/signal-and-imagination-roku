@@ -3,15 +3,21 @@ sub StartPinEntry()
     m.prompt = m.top.FindNode("pinPrompt")
     m.progress = m.top.FindNode("pinProgress")
     m.status = m.top.FindNode("pinStatus")
-    m.settings = CreateObject("roRegistrySection", "PrivateChannelPin")
+    m.pinStopped = false
+    m.settings = OpenPinSettings()
     m.firstPin = ""
     m.progress.text = "_ _ _ _ _ _"
 
+    if m.settings = invalid
+        StopPinEntry("PIN storage is unavailable. Reopen the channel.")
+        return
+    end if
     if m.settings.Exists("state")
-        m.record = ParseJson(m.settings.Read("state"))
+        saved = m.settings.Read("state")
+        m.record = invalid
+        if saved <> "" then m.record = ParseJson(saved)
         if not HasValidPinRecord(m.record)
-            m.prompt.text = "Signal and Imagination is locked."
-            m.status.text = "The PIN settings could not be read."
+            StopPinEntry("PIN settings could not be read. Reopen the channel.")
             return
         end if
         m.prompt.text = "Enter your six-digit PIN."
@@ -27,13 +33,31 @@ sub StartPinEntry()
     m.pad.SetFocus(true)
 end sub
 
+function OpenPinSettings() as Dynamic
+    return CreateObject("roRegistrySection", "PrivateChannelPin")
+end function
+
+sub StopPinEntry(message as String)
+    m.pinStopped = true
+    m.firstPin = ""
+    m.prompt.text = "Signal and Imagination is locked."
+    m.status.text = message
+end sub
+
 function HasValidPinRecord(record as Dynamic) as Boolean
     if Type(record) <> "roAssociativeArray" then return false
     if GetInterface(record.salt, "ifString") = invalid or GetInterface(record.hash, "ifString") = invalid then return false
-    return Len(record.salt) = 36 and Len(record.hash) = 64 and record.failures <> invalid and record.blockedUntil <> invalid
+    if Len(record.salt) <> 36 or Len(record.hash) <> 64 then return false
+    for each counter in [record.failures, record.blockedUntil]
+        kind = LCase(Type(counter))
+        if kind <> "integer" and kind <> "longinteger" and kind <> "roint" and kind <> "rolonginteger" then return false
+        if counter < 0 then return false
+    end for
+    return record.failures < 5
 end function
 
 sub OnPinChanged()
+    if m.pinStopped or m.top.unlocked then return
     pin = m.pad.pin
     digits = Len(pin)
     m.progress.text = Left("* * * * * * ", digits * 2) + Left("_ _ _ _ _ _", (6 - digits) * 2)
@@ -46,6 +70,11 @@ sub OnPinChanged()
         CheckPin(pin)
     end if
 end sub
+
+function NewPinSalt() as String
+    deviceInfo = CreateObject("roDeviceInfo")
+    return deviceInfo.GetRandomUUID()
+end function
 
 sub SetUpPin(pin as String)
     if m.firstPin = ""
@@ -63,8 +92,7 @@ sub SetUpPin(pin as String)
         return
     end if
 
-    deviceInfo = CreateObject("roDeviceInfo")
-    salt = deviceInfo.GetRandomUUID()
+    salt = NewPinSalt()
     hash = HashPin(salt, pin)
     if Len(salt) <> 36 or Len(hash) <> 64
         m.prompt.text = "Choose a six-digit PIN."
@@ -72,13 +100,7 @@ sub SetUpPin(pin as String)
         return
     end if
     record = { salt: salt, hash: hash, failures: 0, blockedUntil: 0 }
-    if not StorePinRecord(record)
-        m.prompt.text = "Choose a six-digit PIN."
-        m.status.text = "Could not save the PIN. Try again."
-        return
-    end if
-    m.record = record
-    m.top.unlocked = true
+    if StorePinRecord(record) then m.top.unlocked = true
 end sub
 
 sub CheckPin(pin as String)
@@ -87,34 +109,58 @@ sub CheckPin(pin as String)
         return
     end if
 
+    ' Keep the last verified record intact until the replacement reads back.
+    candidate = {}
+    candidate.Append(m.record)
     if HashPin(m.record.salt, pin) = m.record.hash
         if m.record.failures > 0 or m.record.blockedUntil > 0
-            m.record.failures = 0
-            m.record.blockedUntil = 0
-            if not StorePinRecord(m.record)
-                m.status.text = "Could not update the PIN settings. Reopen the channel to try again."
-                return
-            end if
+            candidate.failures = 0
+            candidate.blockedUntil = 0
+            if not StorePinRecord(candidate) then return
         end if
         m.top.unlocked = true
         return
     end if
 
-    m.record.failures += 1
+    candidate.failures += 1
     m.status.text = "Incorrect PIN. Try again."
-    if m.record.failures >= 5
-        m.record.failures = 0
-        m.record.blockedUntil = NowInSeconds() + 60
+    if candidate.failures >= 5
+        candidate.failures = 0
+        candidate.blockedUntil = NowInSeconds() + 60
         m.status.text = "Too many attempts. Wait a minute, then try again."
     end if
-    if not StorePinRecord(m.record)
-        m.status.text = "Could not update the PIN settings. Reopen the channel to try again."
-    end if
+    StorePinRecord(candidate)
 end sub
 
 function StorePinRecord(record as Object) as Boolean
-    if not m.settings.Write("state", FormatJson(record)) then return false
-    return m.settings.Flush()
+    saveError = "PIN settings could not be saved. Reopen the channel."
+    if not HasValidPinRecord(record)
+        StopPinEntry(saveError)
+        return false
+    end if
+    encoded = FormatJson(record)
+    if encoded = "" or not m.settings.Write("state", encoded)
+        StopPinEntry(saveError)
+        return false
+    end if
+    if not m.settings.Flush()
+        StopPinEntry(saveError)
+        return false
+    end if
+
+    ' Immediate verification cannot establish persistence across restarts.
+    if m.settings.Exists("state")
+        saved = m.settings.Read("state")
+        if saved = encoded
+            verified = ParseJson(saved)
+            if HasValidPinRecord(verified)
+                m.record = verified
+                return true
+            end if
+        end if
+    end if
+    StopPinEntry("PIN settings could not be verified. Reopen the channel.")
+    return false
 end function
 
 function HashPin(salt as String, pin as String) as String
