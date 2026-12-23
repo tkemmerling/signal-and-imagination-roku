@@ -120,6 +120,25 @@ function FlushStore() as Boolean
 end function
 
 sub CheckPinState()
+    ' The offline interpreter does not box these array elements like the TV.
+    for each kind in ["Integer", "LongInteger", "roInt", "roInteger", "roLongInteger"]
+        if not IsPinIntegerType(kind) then print "FAIL PIN-37"
+    end for
+    for each kind in ["Float", "roFloat", "Double", "roDouble", "String", "roString", "Boolean", "roBoolean", "Invalid", "roArray", "roAssociativeArray", "Other"]
+        if IsPinIntegerType(kind) then print "FAIL PIN-38"
+    end for
+    for each field in ["failures", "blockedUntil"]
+        for each value in [0.0, 0#, 1.5, -1, true, "0", invalid]
+            probe = {salt:NewPinSalt(), hash:String(64, "b"), failures:0, blockedUntil:0}
+            probe[field] = value
+            if HasValidPinRecord(probe) then print "FAIL PIN-39"
+        end for
+    end for
+    probe = {salt:NewPinSalt(), hash:String(64, "b"), failures:4, blockedUntil:2147483648&}
+    if not HasValidPinRecord(probe) then print "FAIL PIN-40"
+    probe.failures = 5
+    if HasValidPinRecord(probe) then print "FAIL PIN-40"
+
     m.now = 100
     m.match = "012345"
     m.miss = "123456"
