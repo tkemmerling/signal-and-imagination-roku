@@ -107,6 +107,7 @@ Run [the offline checks](installation.md#run-offline-tests) from the project roo
 - **Developer slot occupied.** Inspect the device's installed app. The installer intentionally stops on another package. Use a device with an available slot.
 - **Upload timeout.** Check the installed app, checksum and console before retrying. A missed startup message can occur after a successful upload.
 - **Unexpected PIN setup after an update.** Stop without choosing a new PIN. Leave the app and developer keys unchanged. Review [registry risks](roku-setup.md#before-installing).
+- **PIN storage unavailable or settings could not be read, saved or verified.** The channel stays locked and ignores further PIN entries. Exit and reopen it once. If the error persists or setup appears unexpectedly, stop. Do not reset the registry, reinstall or choose a replacement PIN. Keep the PIN and registry contents private when requesting help.
 - **PIN rejected or locked.** Stop entering digits. Follow the TV prompt and wait for any lockout to expire. Preserve registry data.
 - **Network control refused.** Stop automated keys and check [Roku network control](roku-setup.md#optional-playback-checks). A successful query does not establish permission to send keys.
 - **Progress advances but playback looks wrong.** Try a known supported file and verify video and audio directly on the TV. A position check cannot establish decoding quality.

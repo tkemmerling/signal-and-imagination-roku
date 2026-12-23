@@ -1,24 +1,8 @@
 ' Only the registry, clock, PIN digest and UI are substitutes.
 sub Main()
-    m.settings = TestStore()
-    m.status = {}
-    m.top = {unlocked:false}
-    m.record = {salt:"test", hash:"test-match", failures:0, blockedUntil:0}
-    m.now = 100
-    for i = 1 to 5
-        CheckPin("miss")
-        if m.top.unlocked then print "FAIL incorrect PIN"
-    end for
-    stored = ParseJson(m.settings.state)
-    if stored.blockedUntil <> 160 then print "FAIL saved lockout"
-    m.record = stored
-    m.now = 159
-    CheckPin("match")
-    if m.top.unlocked then print "FAIL lockout"
-    m.now = 160
-    CheckPin("match")
-    if not m.top.unlocked or ParseJson(m.settings.state).blockedUntil <> 0 then print "FAIL unlock"
+    CheckPinState()
 
+    ' PIN-36. Exercise separate playback and ratings stores after PIN faults.
     m.resumeEntries = [{key:"alternate",title:"Demo",position:21}]
     m.watchedMovies = {}
     m.progressSettings = TestStore()
@@ -52,6 +36,8 @@ sub Main()
     if not SaveRating("+") then print "FAIL save rating"
     votes = ParseJson(m.ratingStore.votes)
     if RatingFor(votes,"a") <> "+" or RatingFor(votes,"b") <> "-" then print "FAIL stored ratings"
+    if m.ratingStore.DoesExist("state") or m.progressSettings.DoesExist("state") then print "FAIL PIN-36"
+    if m.pinStore.DoesExist("votes") or m.pinStore.DoesExist("recent") then print "FAIL PIN-36"
     print "complete"
 end sub
 
@@ -133,8 +119,189 @@ function FlushStore() as Boolean
     return not m.failFlush
 end function
 
+sub CheckPinState()
+    m.now = 100
+    m.match = "012345"
+    m.miss = "123456"
+    good = {salt:NewPinSalt(), hash:HashPin(NewPinSalt(), m.match), failures:0, blockedUntil:0}
+    saved = FormatJson(good)
+
+    BootPin(invalid)
+    if m.prompt.text <> "Choose a six-digit PIN." or not m.pad.focused then print "FAIL PIN-01"
+    BootPin(saved)
+    if m.prompt.text <> "Enter your six-digit PIN." or m.top.unlocked then print "FAIL PIN-02"
+    BootPin(invalid, false)
+    if not m.pinStopped or m.pad.focused or m.top.unlocked then print "FAIL PIN-03"
+    if not RejectRecord("") then print "FAIL PIN-04"
+    if not RejectRecord("{") then print "FAIL PIN-05"
+
+    bad = ParseJson(saved)
+    bad.salt = "short"
+    if not RejectRecord(FormatJson(bad)) then print "FAIL PIN-06"
+    bad = ParseJson(saved)
+    bad.hash = "short"
+    if not RejectRecord(FormatJson(bad)) then print "FAIL PIN-07"
+    for each field in ["failures", "blockedUntil"]
+        bad = ParseJson(saved)
+        for each value in ["1", true, 1.5]
+            bad[field] = value
+            if not RejectRecord(FormatJson(bad)) then print "FAIL PIN-08"
+        end for
+        bad[field] = -1
+        if not RejectRecord(FormatJson(bad)) then print "FAIL PIN-09"
+        bad.Delete(field)
+        if not RejectRecord(FormatJson(bad)) then print "FAIL PIN-10"
+    end for
+
+    BootPin(invalid)
+    EnterDigits("012")
+    if m.firstPin <> "" or m.settings.writes <> 0 or m.top.unlocked then print "FAIL PIN-11"
+    EnterDigits(m.match)
+    if m.prompt.text <> "Enter the same PIN again." or m.top.unlocked or m.settings.writes <> 0 then print "FAIL PIN-12"
+    EnterDigits(m.miss)
+    if m.firstPin <> "" or m.settings.writes <> 0 or m.top.unlocked then print "FAIL PIN-13"
+    EnterDigits(m.match)
+    EnterDigits(m.match)
+    if not m.top.unlocked or m.settings.reads <> 1 or not HasValidPinRecord(ParseJson(m.settings.saved)) then print "FAIL PIN-14"
+    enrolled = m.settings.saved
+    BootPin(invalid)
+    m.settings.mode = "flush"
+    EnterDigits(m.match)
+    EnterDigits(m.match)
+    EnterDigits(m.match)
+    if not m.pinStopped or m.record <> invalid or m.settings.saved <> invalid or m.top.unlocked or m.firstPin <> "" then print "FAIL PIN-15"
+
+    BootPin(enrolled)
+    EnterDigits(m.match)
+    if not m.top.unlocked then print "FAIL PIN-16"
+    BootPin(saved)
+    EnterDigits(m.miss)
+    if m.top.unlocked or ParseJson(m.settings.saved).failures <> 1 then print "FAIL PIN-17"
+    oneMiss = m.settings.saved
+    EnterDigits(m.match)
+    if not m.top.unlocked or ParseJson(m.settings.saved).failures <> 0 then print "FAIL PIN-18"
+    EnterDigits(m.miss)
+    if m.settings.writes <> 2 or m.record.failures <> 0 then print "FAIL PIN-19"
+    BootPin(saved)
+    EnterDigits(m.match)
+    if not m.top.unlocked or m.settings.writes <> 0 then print "FAIL PIN-20"
+
+    BootPin(saved)
+    for i = 1 to 4
+        EnterDigits(m.miss)
+        if m.top.unlocked or m.record.failures <> i or PinEntryBlocked() then print "FAIL PIN-21"
+    end for
+    fourMisses = m.settings.saved
+    EnterDigits(m.miss)
+    if m.top.unlocked or m.record.blockedUntil <> 160 or m.record.failures <> 0 then print "FAIL PIN-22"
+    BootPin(m.settings.saved)
+    if not PinEntryBlocked() or m.record.blockedUntil <> 160 then print "FAIL PIN-25"
+    m.now = 159
+    EnterDigits(m.match)
+    if m.top.unlocked or m.settings.writes <> 0 then print "FAIL PIN-23"
+    m.now = 160
+    EnterDigits(m.match)
+    if not m.top.unlocked or ParseJson(m.settings.saved).blockedUntil <> 0 then print "FAIL PIN-24"
+
+    ' Correct PIN after one miss must not unlock on a failed reset or a later event.
+    for each mode in ["write", "flush", "missing", "empty", "stale", "corrupt"]
+        BootPin(oneMiss)
+        m.settings.mode = mode
+        EnterDigits(m.match)
+        stopped = m.pinStopped and not m.top.unlocked and m.record.failures = 1
+        if mode = "write" and (not stopped or m.settings.flushes <> 0 or m.settings.saved <> oneMiss) then print "FAIL PIN-26"
+        if mode = "flush" and (not stopped or m.settings.flushes <> 1 or m.settings.saved <> oneMiss) then print "FAIL PIN-27"
+        if mode = "missing" and (not stopped or m.settings.reads <> 1) then print "FAIL PIN-28"
+        if mode = "empty" and (not stopped or m.settings.reads <> 2) then print "FAIL PIN-29"
+        if mode = "stale" and (not stopped or m.settings.reads <> 2) then print "FAIL PIN-30"
+        if mode = "corrupt" and (not stopped or m.settings.reads <> 2) then print "FAIL PIN-31"
+        EnterDigits(m.match)
+        if m.top.unlocked or m.settings.writes <> 1 or m.record.failures <> 1 then print "FAIL PIN-33"
+    end for
+    for each previous in [saved, fourMisses]
+        BootPin(previous)
+        m.settings.mode = "write"
+        EnterDigits(m.miss)
+        EnterDigits(m.match)
+        if not m.pinStopped or m.top.unlocked or m.record.failures <> ParseJson(previous).failures then print "FAIL PIN-32"
+        if m.record.blockedUntil <> 0 or m.settings.saved <> previous or m.settings.writes <> 1 then print "FAIL PIN-32"
+    end for
+    ' Locked input cannot reach the library. SG-01 through SG-04 cover catalog requests.
+    m.pinGate = m.top
+    m.starPending = false
+    if OnKeyEvent("play", true) or OnKeyEvent("OK", true) then print "FAIL PIN-35"
+end sub
+
+function RejectRecord(saved as String) as Boolean
+    BootPin(saved)
+    EnterDigits(m.match)
+    return m.pinStopped and not m.top.unlocked and not m.pad.focused and m.settings.writes = 0
+end function
+
+sub BootPin(saved as Dynamic, available = true as Boolean)
+    m.top = {unlocked:false, FindNode:PinNode}
+    m.record = invalid
+    m.pinStore = invalid
+    if available
+        m.pinStore = {saved:saved, pending:invalid, mode:"ok", writes:0, flushes:0, reads:0,
+            Exists:PinExists, Read:PinRead, Write:PinWrite, Flush:PinFlush}
+    end if
+    StartPinEntry()
+end sub
+
+function OpenPinSettings() as Dynamic
+    return m.pinStore
+end function
+
+function PinExists(key as String) as Boolean
+    return key = "state" and m.saved <> invalid and m.mode <> "missing"
+end function
+
+function PinRead(key as String) as String
+    m.reads += 1
+    if key <> "state" or m.mode = "empty" then return ""
+    if m.mode = "corrupt" then return "{}"
+    return m.saved
+end function
+
+function PinWrite(key as String, value as String) as Boolean
+    m.writes += 1
+    if key <> "state" or m.mode = "write" then return false
+    m.pending = value
+    return true
+end function
+
+function PinFlush() as Boolean
+    m.flushes += 1
+    if m.mode = "flush" then return false
+    if m.mode <> "stale" then m.saved = m.pending
+    m.pending = invalid
+    return true
+end function
+
+function PinNode(id as String) as Object
+    return {text:"", pin:"", focused:false, SetFocus:PinFocus, ObserveField:PinObserve}
+end function
+
+sub PinFocus(value as Boolean)
+    m.focused = value
+end sub
+
+sub PinObserve(field as String, handler as String)
+end sub
+
+sub EnterDigits(value as String)
+    m.pad.pin = value
+    OnPinChanged()
+end sub
+
+function NewPinSalt() as String
+    return String(36, "a")
+end function
+
 function HashPin(salt as String, pin as String) as String
-    return salt + "-" + pin
+    if salt = NewPinSalt() and pin = m.match then return String(64, "b")
+    return String(64, "c")
 end function
 
 function NowInSeconds() as Integer
