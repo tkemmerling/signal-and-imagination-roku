@@ -42,6 +42,7 @@ try {
     & ./scripts/test-state.ps1
     & ./.local/node_modules/.bin/bsc.cmd --create-package false --copy-to-staging false --files "manifest" "source/**/*" "components/**/*"
     Write-Output '[PASS] BrighterScript validation'
+    & ./scripts/test-scene.ps1
     Write-Output 'All offline checks passed.'
     Write-Output 'Physical Roku testing and cloud deployment were skipped.'
 } finally {

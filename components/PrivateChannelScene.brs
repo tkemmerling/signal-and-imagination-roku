@@ -12,9 +12,11 @@ sub Init()
     m.player.ObserveField("position", "OnPlaybackPosition")
     m.resumeEntries = []
     m.pending = invalid
+    m.retryAction = invalid
     m.searchDialog = invalid
     m.resumeDialog = invalid
     m.loaded = false
+    m.refreshDeferredUntil = invalid
     m.top.SetFocus(true)
     m.pinGate.ObserveField("unlocked", "OnPinUnlocked")
     m.pinGate.CallFunc("StartPinEntry")
@@ -42,16 +44,16 @@ sub OnPinUnlocked()
     SetTitleSearch("")
 end sub
 
-sub SetTitleSearch(query as String)
+sub SetTitleSearch(query as String, forceLoad = false as Boolean)
     SetDetails(false)
     m.nav = -1
     m.query = query
-    if query = "" and m.loaded and m.age.TotalSeconds() < 3000
+    if query = "" and m.loaded and not forceLoad and not LibraryRefreshDue()
         Notify("")
         RenderHome()
         return
     end if
-    m.incoming = []
+    DiscardPages()
     if query = ""
         Notify("Loading your library...")
     else
@@ -61,6 +63,7 @@ sub SetTitleSearch(query as String)
 end sub
 
 sub StartRequest(operation as String, value as String)
+    m.retryAction = invalid
     m.pending = CreateObject("roSGNode", "MovieApiTask")
     m.pending.request = { endpoint: m.device.endpoint, token: m.device.token, metadata: m.device.metadata, operation: operation, value: value, query: m.query, collection: "" }
     m.pending.ObserveField("result", "OnApiResult")
@@ -70,41 +73,144 @@ end sub
 sub OnApiResult(event as Object)
     if m.pending = invalid then return
     if not event.GetRoSGNode().IsSameNode(m.pending) then return
+    operation = m.pending.request.operation
     result = event.GetData()
     m.pending.UnobserveField("result")
     m.pending = invalid
-    if result.message <> ""
-        if result.operation = "movies"
-            m.query = ""
-            if m.loaded then RenderHome()
-        end if
-        Notify(result.message + "  Press OK to retry.")
+    if not SuccessfulReply(result, operation)
+        OfferRetry(operation, false)
         return
     end if
-    if result.operation = "play"
+    if operation = "play"
+        if not ValidStream(result.data)
+            OfferRetry(operation, true)
+            return
+        end if
         Notify("")
         PlayMovie(result.data.url, result.data.format)
         return
     end if
+    if not ValidPage(result.data)
+        OfferRetry(operation, true)
+        return
+    end if
+    cursor = result.data["next"]
+    if cursor <> ""
+        if m.pageCursors.DoesExist(cursor)
+            OfferRetry(operation, true)
+            return
+        end if
+        m.pageCursors[cursor] = true
+    end if
     m.incoming.Append(result.data.movies)
-    if result.data.collections <> invalid and m.query = "" then m.collections = result.data.collections
-    if result.data["next"] <> ""
-        StartRequest("movies", result.data["next"])
+    if result.data.collections <> invalid and m.query = "" then m.incomingCollections = result.data.collections
+    if cursor <> ""
+        StartRequest("movies", cursor)
         return
     end if
     if m.query = ""
         m.catalog = m.incoming
+        m.collections = m.incomingCollections
         m.loaded = true
         m.age.Mark()
+        m.refreshDeferredUntil = invalid
         BuildShelves()
     else
         m.results = NewShelf("Search   /   " + m.query, m.incoming)
     end if
-    m.incoming = []
+    DiscardPages()
     Notify("")
     RenderHome()
     m.home.SetFocus(true)
     print "Signal and Imagination home ready."
+end sub
+
+sub DiscardPages()
+    m.incoming = []
+    m.incomingCollections = []
+    m.pageCursors = {}
+    m.pageCursors.SetModeCaseSensitive()
+end sub
+
+function SuccessfulReply(result as Dynamic, operation as String) as Boolean
+    if Type(result) <> "roAssociativeArray" then return false
+    if not ApiString(result.operation) or not ApiString(result.message) then return false
+    return result.operation = operation and result.message = ""
+end function
+
+function ApiString(value as Dynamic) as Boolean
+    return Type(value) = "String" or Type(value) = "roString"
+end function
+
+function StringList(values as Dynamic) as Boolean
+    if Type(values) <> "roArray" then return false
+    for each value in values
+        if not ApiString(value) then return false
+    end for
+    return true
+end function
+
+function ValidPage(data as Dynamic) as Boolean
+    if Type(data) <> "roAssociativeArray" then return false
+    if not data.DoesExist("next") then return false
+    if not ApiString(data["next"]) or Type(data.movies) <> "roArray" then return false
+    if data.collections <> invalid and not StringList(data.collections) then return false
+    for each movie in data.movies
+        if Type(movie) <> "roAssociativeArray" then return false
+        if not ApiString(movie.key) or not ApiString(movie.title) or not ApiString(movie.collection) then return false
+        if movie.key.Trim() = "" then return false
+        if movie.tmdb <> invalid and not ValidMovieMetadata(movie.tmdb) then return false
+    end for
+    return true
+end function
+
+function ValidMovieMetadata(meta as Dynamic) as Boolean
+    if Type(meta) <> "roAssociativeArray" then return false
+    if not ApiString(meta.id) or not ApiString(meta.title) then return false
+    for each field in ["overview", "release_date", "us_rating", "poster", "backdrop"]
+        if meta[field] <> invalid and not ApiString(meta[field]) then return false
+    end for
+    for each field in ["genres", "cast", "directors"]
+        if meta[field] <> invalid and not StringList(meta[field]) then return false
+    end for
+    for each field in ["runtime", "vote_count", "vote_average", "flow"]
+        if meta[field] <> invalid
+            kind = LCase(Type(meta[field]))
+            if Left(kind, 2) = "ro" then kind = Mid(kind, 3)
+            if kind <> "int" and kind <> "integer" and kind <> "longinteger" and kind <> "float" and kind <> "double" then return false
+        end if
+    end for
+    return true
+end function
+
+function ValidStream(data as Dynamic) as Boolean
+    if Type(data) <> "roAssociativeArray" then return false
+    if not ApiString(data.url) or not ApiString(data.format) then return false
+    if data.format <> "mp4" and data.format <> "mkv" then return false
+    pattern = CreateObject("roRegex", "^https://[a-z0-9][a-z0-9.-]*(:[0-9]+)?([/?][^\s]*)?$", "i")
+    return pattern.IsMatch(data.url)
+end function
+
+' Keep retry context local. Never echo response bodies or reuse a playback URL.
+sub OfferRetry(operation as String, malformed as Boolean)
+    if operation = "play"
+        m.retryAction = {operation:operation, movie:m.selectedMovie, position:m.startPosition}
+        message = "Video could not be opened."
+    else
+        m.retryAction = {operation:operation, query:m.query}
+        message = "Library unavailable."
+        if m.loaded and m.query = ""
+            DeferLibraryRefresh()
+            message = "Library refresh failed."
+        end if
+        if m.query <> "" then message = "Search failed."
+        if malformed then message = "Invalid library response."
+        DiscardPages()
+        m.query = ""
+        if m.loaded then RenderHome()
+    end if
+    Notify(message + " Press OK to retry. Back to cancel.")
+    m.home.SetFocus(true)
 end sub
 
 sub OpenSearchDialog()
@@ -223,7 +329,7 @@ sub ReturnToMovies(message as String)
     m.home.SetFocus(true)
     BuildShelves()
     SetDetails(false)
-    if m.age.TotalSeconds() >= 3000
+    if LibraryRefreshDue()
         SetTitleSearch(m.query)
     else
         RenderHome()
@@ -237,6 +343,18 @@ sub OnStarTimeout()
     print "Star shortcut search at "; m.starClock.TotalMilliseconds()
     OpenSearchDialog()
 end sub
+
+' The deadline uses the age of the last complete catalog. Never mark stale data fresh.
+sub DeferLibraryRefresh()
+    m.refreshDeferredUntil = m.age.TotalSeconds() + 60
+end sub
+
+function LibraryRefreshDue() as Boolean
+    age = m.age.TotalSeconds()
+    if age < 3000 then return false
+    if m.refreshDeferredUntil = invalid then return true
+    return age >= m.refreshDeferredUntil
+end function
 
 function OnKeyEvent(key as String, pressed as Boolean) as Boolean
     if key = "OK" and not pressed then m.ratingHeld = false
@@ -269,14 +387,38 @@ function OnKeyEvent(key as String, pressed as Boolean) as Boolean
     end if
     if m.player.visible or m.searchDialog <> invalid or m.resumeDialog <> invalid then return false
     if m.device = invalid then return false
+    if m.retryAction <> invalid
+        if key <> "OK" and key <> "back" then return true
+        action = m.retryAction
+        m.retryAction = invalid
+        Notify("")
+        if key = "back"
+            if action.operation = "movies" and action.query = "" and m.loaded then DeferLibraryRefresh()
+            return m.loaded
+        end if
+        if action.operation = "play"
+            m.selectedMovie = action.movie
+            RequestPlayback(action.position)
+        else
+            SetTitleSearch(action.query, true)
+        end if
+        return true
+    end if
     if m.pending <> invalid
         if key = "back"
+            operation = m.pending.request.operation
             m.pending.UnobserveField("result")
             m.pending.control = "stop"
             m.pending = invalid
             Notify("")
-            if not m.loaded then return false
-            if not m.ui.details.visible then SetTitleSearch("")
+            if operation = "movies"
+                if m.loaded and m.query = "" then DeferLibraryRefresh()
+                DiscardPages()
+                m.query = ""
+                if not m.loaded then return false
+                RenderHome()
+            end if
+            m.home.SetFocus(true)
         end if
         return true
     end if
@@ -377,8 +519,7 @@ function OnKeyEvent(key as String, pressed as Boolean) as Boolean
                 m.nav = 2
                 RenderHome()
             else
-                m.loaded = false
-                SetTitleSearch("")
+                SetTitleSearch("", true)
             end if
             return true
         else if key = "up"
@@ -395,7 +536,7 @@ function OnKeyEvent(key as String, pressed as Boolean) as Boolean
             return false
         end if
     end if
-    if m.age.TotalSeconds() >= 3000 and m.query = ""
+    if LibraryRefreshDue() and m.query = ""
         SetTitleSearch("")
     else
         RenderHome()

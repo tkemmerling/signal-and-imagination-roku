@@ -121,6 +121,14 @@ The playback tests call the local API handler with a fake signer and clock. They
 
 The BrightScript tests check that Resume and Start over request a new link for the selected version. A player error returns to the library without an automatic retry. Reopening the movie can resume from the last saved checkpoint, so recent progress may be lost. These tests simulate player events and cannot establish when a Roku opens a new connection during a seek.
 
+If a library refresh fails, the previous movies and collections stay available. Press OK to repeat the failed load, search or playback request. Back dismisses the prompt or exits if there is no loaded library. A playback request retry asks for a new link for the same version and start position. Errors after the player starts still return to browsing.
+
+After a failed or canceled library refresh, you can browse saved results for 60 seconds without triggering another automatic refresh. The minute starts again if you dismiss the refresh error with Back. OK on the retry prompt and new searches still work immediately. A successful library load resets the usual 50-minute refresh interval.
+
+Run `./scripts/test-scene.ps1` for the SceneGraph checks alone. They exercise startup, unlock, pagination, cancellation, late results, search, retry and playback using synthetic Task events. SG-26 and SG-27 each run multiple malformed responses. A failed assertion or unexpected interpreter output fails the suite. Only case IDs and fixed labels are reported.
+
+The offline interpreter ignores Task inheritance. These checks substitute nodes, configuration, time and rendering. They verify application decisions and focus requests. Use a physical Roku to verify actual Task scheduling, focus, rendering and playback.
+
 Before a release, follow the [release checklist](docs/release-checks.md). TV rendering, actual device storage and live playback require separate verification.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the same checks on Windows for pushes, pull requests and manual runs. It also checks workflow syntax, scans fetched Git history for secrets with redacted output and audits dependencies against public advisory databases. These extra steps require network access. The workflow has read-only repository access and no deployment step.
