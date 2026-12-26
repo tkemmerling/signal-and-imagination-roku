@@ -2,7 +2,9 @@
 
 [Project overview](../README.md) / [Roku setup](roku-setup.md) / Hardware validation
 
-**The v0.17.0 candidate and the published v0.16.0 preview remain unverified on hardware.** The private builds below used bundled media and separate test storage. Their results do not establish fresh installation, live streaming or upgrade safety for either public source version. Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
+**The published v0.17.0 and v0.16.0 Developer Previews remain unverified on physical hardware.** The private builds below used bundled media and separate test storage. Their results do not establish fresh installation, live streaming or upgrade safety for either public release.
+
+Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
 
 ## Test scope
 

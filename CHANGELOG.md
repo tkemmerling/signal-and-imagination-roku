@@ -1,6 +1,8 @@
 # Change log
 
-## v0.17.0 developer preview candidate
+## v0.17.0 developer preview
+
+[Published December 26, 2026](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0) as a source-only prerelease.
 
 ### Playback and browsing
 
@@ -17,7 +19,7 @@
 
 ### Validation and limits
 
-- Offline checks use synthetic services and device state. The [hardware report](docs/hardware-validation.md) covers private builds on one Roku TV with bundled clips. This candidate has not been installed on a Roku or tested against a live AWS deployment.
+- Offline checks use synthetic services and device state. The [hardware report](docs/hardware-validation.md) covers private builds on one Roku TV with bundled clips. This preview has not been installed on a Roku or tested against a live AWS deployment.
 - Use a dedicated test Roku with an empty developer slot. Upgrading may make your PIN, progress and ratings inaccessible. There is no registry backup or restore tool.
 
 ## v0.16.0 developer preview
