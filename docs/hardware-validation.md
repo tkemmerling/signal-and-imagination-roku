@@ -51,3 +51,26 @@ The counter validation regression arose during development after v0.16.0. [PR #2
 - Preserved screen values do not demonstrate recovery from erased, damaged or inaccessible registry data. See [registry risks](roku-setup.md#before-installing) and [#16](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16).
 - First completion of a previously unwatched file, other Roku models and other firmware versions remain untested in this run.
 - For additional device reports, follow the [authorized device checklist](release-checks.md#authorized-device-review) and the reporting criteria in [#18](https://github.com/tkemmerling/signal-and-imagination-roku/issues/18).
+
+## Registry safeguards awaiting physical validation
+
+The development safeguards added after v0.17.0 passed offline simulations. All checks below are pending on hardware. The earlier private tests above do not cover these changes.
+
+Use a dedicated test Roku, an isolated registry namespace, disposable settings and synthetic media. Record the starting values privately. Use controlled fault injection for damaged records, missing PIN information, capacity limits and failed saves. Never fill the real registry or damage existing user records to reproduce a failure.
+
+| ID | Expected observation |
+| --- | --- |
+| HW-REG-01 | The existing test PIN opens the library after an upgrade. |
+| HW-REG-02 | Each test version offers its previous resume position. |
+| HW-REG-03 | Previously completed titles retain their watched status. |
+| HW-REG-04 | Positive and negative ratings remain on the correct versions. |
+| HW-REG-05 | Favorites retains its membership and newest-first order. |
+| HW-REG-06 | Updating one version leaves its sibling's rating and progress unchanged. |
+| HW-REG-07 | Closing and reopening the channel preserves the test PIN and saved values. |
+| HW-REG-08 | A normal system restart preserves the same values. |
+| HW-REG-09 | A simulated corrupt record blocks affected writes while independent records remain usable. |
+| HW-REG-10 | A simulated missing PIN with existing history blocks setup and displays REG112. |
+| HW-REG-11 | Simulated capacity warnings appear after playback without duplicate notices. |
+| HW-REG-12 | A simulated verification failure leaves the last verified values visible and blocks affected writes. |
+
+Record physical observations separately from injected failures. Follow the [reporting guidance](registry-recovery.md#reporting-a-problem-safely) and keep synthetic test results separate from evidence of real device recovery.

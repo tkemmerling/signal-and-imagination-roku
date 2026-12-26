@@ -65,3 +65,29 @@ A metadata identifier can group versions under one poster. The exact case-sensit
 [Progress](../components/MovieProgress.brs) becomes eligible at five seconds. Normal checkpoints are throttled for 15 seconds after a save. Pause and Back force an eligible save. Only the player's finished state marks a version watched and removes its resume entry.
 
 For the projected artwork layout, see [carousel textures](../scripts/carousel.md). For credential handling, see [security guidance](../SECURITY.md).
+
+## Registry integrity
+
+In development builds after v0.17.0, [RegistryStorage.brs](../components/RegistryStorage.brs) validates each history or ratings list as a whole. A single invalid entry suspends writes to that list so a later save cannot silently discard neighboring entries.
+
+1. Validate the proposed records and serialize them.
+2. Verify that each stored value still matches the baseline loaded or last confirmed by the channel.
+3. Check available registry capacity.
+4. Write the proposed changes. Natural completion submits resume and watched history together.
+5. Flush the registry. A failed flush blocks further history and rating writes for the session.
+6. Read back every affected value and compare it with the proposed value.
+7. Update the in-memory records only after every comparison succeeds.
+
+Immediate verification cannot establish persistence across a device restart. See [recovery limits](registry-recovery.md#recovery-limits).
+
+### Storage capacity
+
+| Available registry space | Behavior |
+| --- | --- |
+| More than 4,096 bytes | Normal save processing. |
+| 1,025 to 4,096 bytes | Warn that storage is running low. |
+| 1 to 1,024 bytes | Warn and block changes that increase total serialized length. |
+| Zero bytes | Warn that storage is full and apply the same growth restriction. |
+| Unknown | Attempt the save with the usual verification checks. |
+
+The change in serialized length estimates growth. It cannot predict the exact space required. Even a smaller replacement must pass write, flush and read-back checks. See [saved settings diagnostics](troubleshooting.md#saved-settings-diagnostics).
