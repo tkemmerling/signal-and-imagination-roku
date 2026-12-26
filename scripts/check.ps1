@@ -29,6 +29,8 @@ try {
     Write-Output '[PASS] Guided installer'
     python -B scripts/test-config.py
     Write-Output '[PASS] Local configuration validation and privacy'
+    python -B scripts/test-diagnostics.py
+    Write-Output '[PASS] Operator diagnostic privacy and recovery guidance'
     python -B scripts/test-portability.py
     Write-Output '[PASS] Package integrity, portability and simulated AWS deployment'
     python -B scripts/test-metadata.py

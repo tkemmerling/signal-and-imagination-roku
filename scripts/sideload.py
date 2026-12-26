@@ -21,30 +21,52 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE_NAME = "signal-and-imagination.zip"
 
 
+class OperatorError(RuntimeError):
+    """Safe to display. Never include external messages or response bodies."""
+
+
+def check_console(output):
+    # A line containing an error can also contain media names or credentials.
+    if b"syntax error" in output.lower():
+        message = "[ERROR] ROKU101 Channel compilation failed."
+    elif b"runtime error" in output.lower():
+        message = "[ERROR] ROKU102 Channel runtime error detected."
+    else:
+        return
+
+    sources = {name for name in package_files() if name.endswith(".brs")}
+    for match in re.finditer(rb"pkg:/((?:components|source)/[A-Za-z0-9_-]+\.brs)\(([1-9][0-9]{0,4})\)", output):
+        name, line = (part.decode("ascii") for part in match.groups())
+        if name in sources:
+            message += f" See {name}({line})."
+            break
+    raise OperatorError(message + " Check the source and run the offline checks.")
+
+
 def verify_api(endpoint, token):
     auth = {"Authorization": f"Bearer {token}"}
     anonymous = requests.get(f"{endpoint}/movies", timeout=15, allow_redirects=False)
     invalid = requests.post(f"{endpoint}/play", headers=auth, json={"key": "../example.mp4"}, timeout=15, allow_redirects=False)
     catalog = requests.get(f"{endpoint}/movies", headers=auth, timeout=15, allow_redirects=False)
     if (anonymous.status_code, invalid.status_code, catalog.status_code) != (401, 400, 200):
-        raise RuntimeError(f"Movie API check failed ({anonymous.status_code}, {invalid.status_code}, {catalog.status_code}).")
+        raise OperatorError(f"Movie API check failed ({anonymous.status_code}, {invalid.status_code}, {catalog.status_code}).")
 
     page = catalog.json()
     if not page["movies"]:
-        raise RuntimeError("The first catalog page contains no videos to verify.")
+        raise OperatorError("The first catalog page contains no videos to verify.")
     first_movie = page["movies"][0]["key"]
     time.sleep(1)
     play = requests.post(f"{endpoint}/play", headers=auth, json={"key": first_movie}, timeout=15, allow_redirects=False)
     if play.status_code != 200:
-        raise RuntimeError(f"The movie API could not sign a playback link (HTTP {play.status_code}).")
+        raise OperatorError(f"The movie API could not sign a playback link (HTTP {play.status_code}).")
     with requests.get(play.json()["url"], headers={"Range": "bytes=0-63"}, stream=True, timeout=15, allow_redirects=False) as media:
         if media.status_code != 206:
-            raise RuntimeError(f"The movie playback link could not serve a byte range (HTTP {media.status_code}).")
+            raise OperatorError(f"The movie playback link could not serve a byte range (HTTP {media.status_code}).")
     total = len(page["movies"])
     if page["next"]:
         next_page = requests.get(f"{endpoint}/movies", headers=auth, params={"cursor": page["next"]}, timeout=15, allow_redirects=False)
         if next_page.status_code != 200 or next_page.json()["movies"] == page["movies"]:
-            raise RuntimeError("The movie API did not return the next catalog page.")
+            raise OperatorError("The movie API did not return the next catalog page.")
         total += len(next_page.json()["movies"])
     print(f"API verified: anonymous access denied, invalid key rejected, {total} video entries checked, and signed S3 range returned HTTP 206.", flush=True)
 
@@ -70,7 +92,7 @@ def build_package(endpoint, token):
 def installer_state(result):
     match = re.search(r"JSON\.parse\('([^'\r\n]+)'\)", result.text)
     if result.status_code != 200 or not match:
-        raise RuntimeError(f"Could not read the Roku installer (HTTP {result.status_code}).")
+        raise OperatorError(f"Could not read the Roku installer (HTTP {result.status_code}).")
     return json.loads(match.group(1))
 
 
@@ -82,7 +104,7 @@ def sideload(address, password, package):
     state = installer_state(roku.get(installer, timeout=10, allow_redirects=False))
     installed = state["packages"]
     if any(app.get("archiveFileName") != ARCHIVE_NAME for app in installed):
-        raise RuntimeError("The Roku has another sideloaded app. Upload skipped.")
+        raise OperatorError("The Roku has another sideloaded app. Upload skipped.")
 
     digest = hashlib.md5(package).hexdigest()
     if any(app["md5"] == digest for app in installed):
@@ -95,10 +117,10 @@ def sideload(address, password, package):
             "archive": (ARCHIVE_NAME, package, "application/zip")
         }, timeout=25, allow_redirects=False))
         if not any(message.get("text") == "Install Success." for message in uploaded.get("messages") or []):
-            raise RuntimeError("Roku did not report a successful install.")
+            raise OperatorError("Roku did not report a successful install.")
         verified = installer_state(roku.get(installer, timeout=10, allow_redirects=False))
         if not any(app["md5"] == digest for app in verified["packages"]):
-            raise RuntimeError("The installed package checksum does not match.")
+            raise OperatorError("The installed package checksum does not match.")
         print("Roku installation verified.", flush=True)
 
         console.settimeout(2)
@@ -112,12 +134,13 @@ def sideload(address, password, package):
             if not chunk:
                 break
             output += chunk
+            check_console(output)
             if b"Signal and Imagination home ready." in output:
                 print("The Roku opened the Signal and Imagination home screen.", flush=True)
                 return
-            loaded = re.search(rb"Movie catalog loaded:\s*(\d+)", output)
+            loaded = re.search(rb"Movie catalog loaded:\s*\d+", output)
             if loaded:
-                print(f"The Roku loaded {loaded.group(1).decode()} movies from the authenticated API.", flush=True)
+                print("The Roku loaded the movie catalog.", flush=True)
                 return
             if b"Signal and Imagination PIN setup required." in output:
                 print("The Roku is asking you to create your PIN.", flush=True)
@@ -125,30 +148,24 @@ def sideload(address, password, package):
             if b"Signal and Imagination PIN unlock required." in output:
                 print("The Roku is waiting for your PIN before loading movies.", flush=True)
                 return
-            if b"Syntax Error" in output or b"runtime error" in output.lower():
-                lines = [line for line in output.splitlines() if re.search(rb"(?:runtime error|Syntax Error|\.brs\(\d+\))", line, re.I)]
-                for line in lines[:5]:
-                    if b"http" not in line.lower() and b"token" not in line.lower():
-                        print(line.decode("utf-8", errors="replace"), flush=True)
-                raise RuntimeError("The Roku reported a channel error.")
-        raise RuntimeError("The channel was installed, but the Roku did not report that it loaded the PIN screen or the catalog.")
+        raise OperatorError("[ERROR] ROKU103 Startup unconfirmed. Check the TV and installed build before retrying.")
 
 
 def main():
     if len(sys.argv) != 2:
-        raise RuntimeError("Supply the Roku private IPv4 address or --check-api.")
+        raise OperatorError("Supply the Roku private IPv4 address or --check-api.")
     if sys.argv[1] != "--check-api":
         try:
             address = ipaddress.IPv4Address(sys.argv[1])
         except ValueError:
-            raise RuntimeError("Expected a private Roku IPv4 address.") from None
+            raise OperatorError("Expected a private Roku IPv4 address.") from None
         if not any(address in ipaddress.ip_network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
-            raise RuntimeError("Use the Roku address on your private network.")
+            raise OperatorError("Use the Roku address on your private network.")
         package_files(settings().get("metadata", "off"))
     endpoint = installed_endpoint(settings())
     token = os.environ.pop("ROKU_MOVIES_TOKEN", "")
     if not token.strip():
-        raise RuntimeError("Missing device token. Run scripts/sideload.ps1.")
+        raise OperatorError("Missing device token. Run scripts/sideload.ps1.")
     verify_api(endpoint, token)
     if sys.argv[1:] == ["--check-api"]:
         return
@@ -157,10 +174,17 @@ def main():
     sideload(address, password, build_package(endpoint, token))
 
 
-if __name__ == "__main__":
+def cli():
     try:
         main()
-    except requests.RequestException as error:
-        sys.exit(f"Network check failed ({type(error).__name__}).")
-    except RuntimeError as error:
-        sys.exit(str(error))
+    except OperatorError as error:
+        raise SystemExit(str(error)) from None
+    except requests.RequestException:
+        raise SystemExit("Network check failed. Verify connectivity and installed state before retrying.") from None
+    except Exception:
+        # Last-resort CLI boundary. Third-party exceptions may include private data.
+        raise SystemExit("Channel check failed. Check package inputs, API responses and installed state privately.") from None
+
+
+if __name__ == "__main__":
+    cli()

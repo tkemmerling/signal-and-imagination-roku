@@ -1,18 +1,48 @@
 import hashlib
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 import sys
 
 from config_validation import preview
 from settings import LOCAL, checked_session, deployment_target, installed_endpoint, settings, validate_endpoint
-from botocore.exceptions import ClientError, WaiterError
+from botocore.exceptions import ClientError
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@contextmanager
+def deployment_step(code):
+    # Report the operation without forwarding SDK exception text or stack events.
+    try:
+        yield
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") in {
+            "AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "ExpiredToken",
+        }:
+            code = "AWS101"
+    except Exception:
+        pass
+    else:
+        return
+
+    messages = {
+        "AWS101": "Deployment authorization failed. Check your profile and permissions.",
+        "AWS102": "Stack creation unconfirmed. Check CloudFormation before retrying.",
+        "AWS103": "Stack update unconfirmed. Check CloudFormation before retrying.",
+        "AWS104": "Deployment verification failed. Check stack status and local settings privately.",
+    }
+    raise SystemExit(f"[ERROR] {code} {messages[code]}") from None
+
+
 def main():
+    with deployment_step("AWS104"):
+        deploy()
+
+
+def deploy():
     cfg = settings()
     stack_name = cfg["stack"]
     mode = cfg.get("metadata", "off")
@@ -52,27 +82,19 @@ def main():
             raise
         if (LOCAL / "deployment.json").exists():
             sys.exit("A deployment already exists in this checkout. Check your target settings.")
-        cloud.create_stack(**options, Tags=[{"Key": "Application", "Value": "SignalAndImagination"}])
-        waiter = "stack_create_complete"
+        with deployment_step("AWS102"):
+            cloud.create_stack(**options, Tags=[{"Key": "Application", "Value": "SignalAndImagination"}])
+            wait_for_stack(cloud, "stack_create_complete", stack_name)
     else:
-        try:
-            cloud.update_stack(**options)
-        except ClientError as error:
-            if "No updates are to be performed" not in str(error):
-                raise
-            waiter = None
-        else:
-            waiter = "stack_update_complete"
+        with deployment_step("AWS103"):
+            try:
+                cloud.update_stack(**options)
+            except ClientError as error:
+                if "No updates are to be performed" not in str(error):
+                    raise
+            else:
+                wait_for_stack(cloud, "stack_update_complete", stack_name)
 
-    if waiter:
-        print("Waiting for CloudFormation to deploy the movie API.", flush=True)
-        try:
-            cloud.get_waiter(waiter).wait(StackName=stack_name, WaiterConfig={"Delay": 5, "MaxAttempts": 70})
-        except WaiterError:
-            for event in cloud.describe_stack_events(StackName=stack_name)["StackEvents"]:
-                if event["ResourceStatus"] in ("CREATE_FAILED", "UPDATE_FAILED"):
-                    print(event["LogicalResourceId"], event.get("ResourceStatusReason", ""))
-            raise
     stack = cloud.describe_stacks(StackName=stack_name)["Stacks"][0]
     endpoint = next(output["OutputValue"] for output in stack["Outputs"] if output["OutputKey"] == "ApiUrl")
     validate_endpoint(endpoint, cfg["region"])
@@ -80,6 +102,11 @@ def main():
     temp.write_text(json.dumps({"target": deployment_target(cfg), "metadata": mode, "endpoint": endpoint}), encoding="utf-8")
     temp.replace(LOCAL / "deployment.json")
     print("Movie API deployment is ready.")
+
+
+def wait_for_stack(cloud, waiter, stack_name):
+    print("Waiting for CloudFormation to deploy the movie API.", flush=True)
+    cloud.get_waiter(waiter).wait(StackName=stack_name, WaiterConfig={"Delay": 5, "MaxAttempts": 70})
 
 
 if __name__ == "__main__":
