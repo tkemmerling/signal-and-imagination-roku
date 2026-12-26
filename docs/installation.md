@@ -6,7 +6,7 @@ Choose the instructions that match your source. Both paths end with offline test
 
 | Your source | Next step |
 | --- | --- |
-| v0.16.0 source or latest `main` checkout | [Preview guided setup](#guided-setup) |
+| v0.17.0 candidate, v0.16.0 source or latest `main` checkout | [Preview guided setup](#guided-setup) |
 | v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
 | No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
 
@@ -25,11 +25,11 @@ You need an internet connection to download dependencies. Offline checks require
 
 ## Choose how to obtain the source
 
-Choose one option. Use a fresh directory for each checkout.
+If you already have the v0.17.0 candidate, open its project root and continue to [guided setup](#guided-setup). The tagged download and clone commands below reproduce v0.16.0. Use a fresh directory for each checkout.
 
 ### Option A. Download the ZIP
 
-1. Download the [v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) for guided setup. For the latest changes, choose the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip). For the previous release, use the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) and follow [manual setup](#manual-setup).
+1. Download the [v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) for guided setup. For the latest changes, choose the [development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip). For manual setup with an older release, use the [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) and follow [manual setup](#manual-setup).
 2. In File Explorer, right-click the ZIP and select **Extract All**.
 3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
@@ -54,7 +54,7 @@ git describe --tags --exact-match
 
 The last command should print `v0.16.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
 
-Continue to [guided setup](#guided-setup). To reproduce the previous release in a fresh directory, substitute `v0.15.0` in the clone command, confirm that tag and follow [manual setup](#manual-setup).
+Continue to [guided setup](#guided-setup). To reproduce the original preview in a fresh directory, substitute `v0.15.0` in the clone command, confirm that tag and follow [manual setup](#manual-setup).
 
 ### Option C. Clone the development version
 
@@ -67,7 +67,7 @@ Set-Location signal-and-imagination-roku
 
 ## Verify prerequisites
 
-On v0.16.0 and `main`, [guided setup](#guided-setup) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
+On v0.16.0, v0.17.0 and `main`, [guided setup](#guided-setup) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
 
 For the v0.15.0 archive or a manual installation, run these commands from the project root.
 
@@ -116,7 +116,7 @@ python -m pip install --only-binary=:all: -r requirements.txt -c tools/requireme
 & ./scripts/install-tools.ps1
 ```
 
-The npm helper uses the manifest and lockfile in `tools/`. On v0.16.0 and `main`, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
+The npm helper uses the manifest and lockfile in `tools/`. On v0.16.0, v0.17.0 and `main`, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
 
 Reactivate `.venv` when opening a new shell. Run all commands in these guides from the repository root. The wrappers resolve `python` from your active environment.
 
@@ -128,7 +128,7 @@ With the virtual environment active, run the [local checks](../README.md#local-c
 & ./scripts/check.ps1
 ```
 
-On v0.16.0 and `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
+On v0.16.0, v0.17.0 and `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
 
 > **You can stop here.** You can develop and contribute after these checks pass. The rest of this guide is for operators preparing a media service. If your only Roku has a channel you rely on, leave it installed. See [device storage risks](roku-setup.md#before-installing).
 
@@ -136,7 +136,7 @@ Before choosing a device, review the [hardware test results](hardware-validation
 
 ## Command reference
 
-Run commands from the project root in PowerShell 7. This table describes v0.16.0 and `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
+Run commands from the project root in PowerShell 7. This table describes v0.16.0, v0.17.0 and `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
 
 | Command | Purpose | Effect |
 | --- | --- | --- |

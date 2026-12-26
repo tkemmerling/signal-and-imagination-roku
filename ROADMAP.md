@@ -6,7 +6,7 @@ The [v0.16.0 setup milestone](CHANGELOG.md#v0160-developer-preview) is complete.
 
 | Target | Goal | How to check it |
 | --- | --- | --- |
-| v0.17.0 | Improve diagnostics and automated tests | Reproduce configuration, catalog and playback failures with synthetic inputs. Verify that diagnostics omit credentials, signed links and private filenames. |
+| [v0.17.0 candidate](CHANGELOG.md#v0170-developer-preview-candidate) | Improve diagnostics, playback recovery and automated tests | Run the offline suite from a clean checkout. Check that synthetic failures give useful guidance without exposing credentials, signed links or private filenames. |
 | v0.18.0 | Investigate registry preservation | Document what Roku supports for PIN records, progress and ratings. Test any recovery approach with disposable data. If reliable recovery is unavailable, document that limit and keep fresh installs as the recommendation. |
 | v0.19.0 | Validate on independent hardware | Record the model and firmware, then verify a fresh install, PIN gating, navigation, video, sound, resume and ratings on a dedicated test Roku. Assess upgrades separately. |
 | v1.0.0 | Make setup and playback reproducible | Have an independent tester follow the published guide from a clean checkout through playback. Publish tested configurations, known limits and the supported upgrade policy. |
