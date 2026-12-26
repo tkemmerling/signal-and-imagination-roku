@@ -60,7 +60,9 @@ Start with `& ./scripts/setup.ps1` on v0.16.0, v0.17.0 or `main`. Keep the check
 - **Missing tools.** Check [system requirements](installation.md#system-requirements) and reopen PowerShell 7 after changing PATH.
 - **Incompatible Python environment.** Verify that `.venv` uses Python 3.12 with its own pip and no system packages. The installer stops on conflicting pins or linked directories. Use a fresh checkout if the environment is damaged or belongs to another project.
 - **Download interrupted.** Check connectivity and registry access. Preview again. If the environment is compatible, rerun with `-Apply` to install missing packages. If verification fails, use a fresh checkout. Setup does not roll back Python package changes.
-- **JavaScript conflict.** Check for unrelated npm manifests, a local npm configuration, links or incomplete tools. The installer stages new packages in a unique `.local/npm-stage-*` folder. An interrupted stage can remain there. Later runs use a new folder. Preserve unrelated files and use a fresh checkout if ownership is uncertain.
+- **Existing or linked JavaScript tools.** Guided setup stops if `.local/node_modules` is a linked directory or junction, the tools are incompatible, or an existing installation lacks matching `.local/package.json` and `.local/package-lock.json` files. Check for unrelated npm files and local npm configuration. Preserve the directory and any link target. [Use a fresh checkout](installation.md#choose-how-to-obtain-the-source) in a separate folder and preview setup there.
+
+An interrupted installation can leave a temporary `.local/npm-stage-*` folder. Later runs use a new folder. Before removing anything, confirm what it contains and how to recover it.
 
 Never delete the entire `.local` directory to repair a tool installation. It can contain protected credentials and deployment records.
 
