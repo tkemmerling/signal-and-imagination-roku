@@ -92,6 +92,17 @@ Run [the offline checks](installation.md#run-offline-tests) from the project roo
 
 ## Deployment and access
 
+The deployment script reports the failed step without printing service exceptions or stack events. Check CloudFormation privately before retrying. A timeout can leave an operation in progress.
+
+| Code | Next step |
+| --- | --- |
+| AWS101 | Check the active profile, session expiry and permissions for the requested stack operation. |
+| AWS102 | Check whether stack creation started, failed or rolled back. Preserve the original credential and deployment record. |
+| AWS103 | Check the update and rollback status. Confirm the selected stack matches the saved deployment before another update. |
+| AWS104 | Check stack status, local settings, file permissions and the saved endpoint. Deployment may have succeeded even if local verification failed. |
+
+### Other deployment symptoms
+
 | Symptom | Next check |
 | --- | --- |
 | AWS verification failed | Check the active profile, session expiry, owner account, bucket list permission and region. A successful local preview validates only the settings format. |
@@ -103,6 +114,16 @@ Run [the offline checks](installation.md#run-offline-tests) from the project roo
 | Playback returns 404 or range check fails | Check object availability and read permissions, then refresh the catalog. Keep signed links private. |
 
 ## Installation and device
+
+The installer reports recognized errors without copying console lines. A location such as `components/Home.brs(42)` identifies a packaged file and line number when available.
+
+| Code | Next step |
+| --- | --- |
+| ROKU101 | Check the reported source location for a compilation error and run the [offline checks](../README.md#local-checks). |
+| ROKU102 | Check the source and run the offline checks. Record the action that preceded the runtime error. Keep console output private. |
+| ROKU103 | Startup could not be confirmed. Inspect the TV, installed build and checksum before retrying. A missing console message alone does not establish installation failure. |
+
+If a network or channel check fails without a code, verify package inputs, API availability and installed state privately. Share the code and sanitized reproduction steps. Omit credentials, media names, signed links and target details.
 
 - **Developer slot occupied.** Inspect the device's installed app. The installer intentionally stops on another package. Use a device with an available slot.
 - **Upload timeout.** Check the installed app, checksum and console before retrying. A missed startup message can occur after a successful upload.
