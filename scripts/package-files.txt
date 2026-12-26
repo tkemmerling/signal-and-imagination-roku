@@ -11,6 +11,7 @@ components/PrivateChannelPin.brs
 components/PrivateChannelPin.xml
 components/PrivateChannelScene.brs
 components/PrivateChannelScene.xml
+components/RegistryStorage.brs
 components/VideoRatings.brs
 images/backdrop-fade.png
 images/concerts.png

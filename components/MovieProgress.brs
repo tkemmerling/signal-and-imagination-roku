@@ -1,27 +1,15 @@
 sub LoadPlaybackProgress()
-    m.progressSettings = CreateObject("roRegistrySection", "PrivateChannelPlayback")
-    m.watchedMovies = CreateObject("roAssociativeArray")
+    m.flushUncertain = false
+    m.storageRecords = {}
+    m.storageSeen = {}
+    m.storageQueue = []
+    m.progressSettings = OpenHistorySection("PrivateChannelPlayback")
+    m.resumeEntries = ReadHistory(m.progressSettings, "recent", "REG102")
+    m.watchedMovies = {}
     m.watchedMovies.SetModeCaseSensitive()
-    if m.progressSettings.Exists("watched")
-        watchedKeys = ParseJson(m.progressSettings.Read("watched"))
-        if Type(watchedKeys) = "roArray"
-            for each movieKey in watchedKeys
-                if GetInterface(movieKey, "ifString") <> invalid
-                    m.watchedMovies.AddReplace(movieKey, true)
-                end if
-            end for
-        end if
-    end if
-    if not m.progressSettings.Exists("recent") then return
-
-    entries = ParseJson(m.progressSettings.Read("recent"))
-    if Type(entries) <> "roArray" then return
-    for each entry in entries
-        if Type(entry) = "roAssociativeArray"
-            if entry.key <> invalid and entry.title <> invalid and entry.position <> invalid
-                if entry.position >= 5 then m.resumeEntries.Push(entry)
-            end if
-        end if
+    watchedKeys = ReadHistory(m.progressSettings, "watched", "REG103")
+    for each movieKey in watchedKeys
+        m.watchedMovies.AddReplace(movieKey, true)
     end for
 end sub
 
@@ -59,8 +47,7 @@ function UpdatePlaybackProgress(movie as Object, position as Integer) as Boolean
     if m.player.duration > 0 then entry.duration = Int(m.player.duration)
     entries = [entry]
     entries.Append(OtherResumeEntries(movie.key))
-    if not m.progressSettings.Write("recent", FormatJson(entries)) then return false
-    if not m.progressSettings.Flush() then return false
+    if not SaveHistory(m.progressSettings, {recent:entries}, "REG106") then return false
     m.resumeEntries = entries
     return true
 end function
@@ -80,9 +67,8 @@ function MarkMovieWatched(movieKey as String) as Boolean
 
     watchedKeys = m.watchedMovies.Keys()
     if not alreadyWatched then watchedKeys.Push(movieKey)
-    changes = { recent: FormatJson(entries), watched: FormatJson(watchedKeys) }
-    if not m.progressSettings.WriteMulti(changes) then return false
-    if not m.progressSettings.Flush() then return false
+    changes = {recent:entries, watched:watchedKeys}
+    if not SaveHistory(m.progressSettings, changes, "REG107") then return false
 
     m.resumeEntries = entries
     m.watchedMovies.AddReplace(movieKey, true)

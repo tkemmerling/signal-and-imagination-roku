@@ -4,8 +4,8 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     $code = Get-Content scripts/test-playback-recovery.brs -Raw
     $files = @{
-        'scripts/test-state.brs' = 'TestStore', 'StoreOne', 'StoreMany', 'FlushStore', 'ResetTimer', 'Elapsed'
-        'components/MovieProgress.brs' = 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
+        'scripts/test-state.brs' = 'ResetTimer', 'Elapsed'
+        'components/MovieProgress.brs' = 'LoadPlaybackProgress', 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
             'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
         'components/PrivateChannelScene.brs' = 'OnResumeButton', 'RequestPlayback', 'OnPlayerState'
     }
@@ -17,6 +17,8 @@ try {
             $code += "`n" + $routine.Value + "`n"
         }
     }
+    $code += (Get-Content components/RegistryStorage.brs -Raw).Split("' Device adapters.")[0]
+    $code += Get-Content scripts/registry-fixture.brs -Raw
     $code | Set-Content .local/check-recovery.brs -Encoding utf8NoBOM
     [string[]]$lines = @(& .local/node_modules/.bin/brs.cmd .local/check-recovery.brs 2>&1)
     # URL-15. Reject unexpected output without replaying potentially private values.
