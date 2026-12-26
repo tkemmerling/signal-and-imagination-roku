@@ -1,20 +1,11 @@
 ' Store compact identifiers for exact, case-sensitive object keys. TMDB IDs
 ' group files for browsing only. Newest changes come first.
 sub LoadVideoRatings()
-    m.ratingStore = CreateObject("roRegistrySection", "PrivateChannelRatings")
-    m.ratings = []
+    m.ratingStore = OpenHistorySection("PrivateChannelRatings")
+    m.ratings = ReadHistory(m.ratingStore, "votes", "REG104")
     m.ratingIds = {}
     m.ratingIds.SetModeCaseSensitive()
     m.favoritesDirty = false
-    if not m.ratingStore.Exists("votes") then return
-    saved = ParseJson(m.ratingStore.Read("votes"))
-    if Type(saved) <> "roArray"
-        m.ratingStore = invalid
-        return
-    end if
-    for each vote in saved
-        if GetInterface(vote, "ifString") <> invalid then m.ratings.Push(vote)
-    end for
 end sub
 
 function VideoRatingId(movieKey as String) as String
@@ -30,7 +21,7 @@ end function
 
 function RatingFor(votes as Object, id as String) as String
     for each vote in votes
-        if Mid(vote,2) = id then return Left(vote,1)
+        if LCase(Mid(vote,2)) = LCase(id) then return Left(vote,1)
     end for
     return ""
 end function
@@ -39,7 +30,7 @@ function ToggleRating(votes as Object, id as String, value as String) as Object
     updated = []
     if RatingFor(votes,id) <> value then updated.Push(value + id)
     for each vote in votes
-        if Mid(vote,2) <> id then updated.Push(vote)
+        if LCase(Mid(vote,2)) <> LCase(id) then updated.Push(vote)
     end for
     return updated
 end function
@@ -86,11 +77,7 @@ function SaveRating(value as String) as Boolean
     id = VideoRatingId(m.active.key)
     if id = "" or m.ratingStore = invalid then return false
     updated = ToggleRating(m.ratings,id,value)
-    if not m.ratingStore.Write("votes",FormatJson(updated)) then return false
-    if not m.ratingStore.Flush()
-        m.ratingStore.Write("votes",FormatJson(m.ratings))
-        return false
-    end if
+    if not SaveHistory(m.ratingStore, {votes:updated}, "REG108") then return false
     m.ratings = updated
     m.favoritesDirty = true
     return true

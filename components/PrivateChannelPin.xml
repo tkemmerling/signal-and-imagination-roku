@@ -5,6 +5,7 @@
         <function name="StartPinEntry" />
     </interface>
     <script type="text/brightscript" uri="pkg:/components/PrivateChannelPin.brs" />
+    <script type="text/brightscript" uri="pkg:/components/RegistryStorage.brs" />
     <children>
         <Label translation="[85,96]" width="1110" height="62" horizAlign="center"
             text="Signal and Imagination" color="0xF3F7FBFF">

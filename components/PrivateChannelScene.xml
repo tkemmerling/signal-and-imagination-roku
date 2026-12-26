@@ -4,6 +4,7 @@
     <script type="text/brightscript" uri="pkg:/components/MovieProgress.brs" />
     <script type="text/brightscript" uri="pkg:/components/VideoRatings.brs" />
     <script type="text/brightscript" uri="pkg:/components/Home.brs" />
+    <script type="text/brightscript" uri="pkg:/components/RegistryStorage.brs" />
     <children>
         <Rectangle width="1280" height="720" color="0x090F19FF" />
         <Group id="home" visible="false" focusable="true">
@@ -97,6 +98,11 @@
             <Animation id="synopsisScroll" easeFunction="linear" repeat="true" />
             <Timer id="starTimer" duration="0.65" repeat="false" />
         </Group>
+        <Group id="storageBanner" visible="false">
+            <Rectangle width="1280" height="68" color="0x121B2BFF" />
+            <Label id="storageText" width="1280" height="68" horizAlign="center" vertAlign="center" font="font:SmallSystemFont" />
+        </Group>
+        <Timer id="storageTimer" duration="6" repeat="false" />
         <Video id="player" width="1280" height="720" visible="false" notificationInterval="1" />
         <PrivateChannelPin id="pinGate" />
     </children>

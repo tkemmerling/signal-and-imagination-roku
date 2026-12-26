@@ -1,11 +1,12 @@
 ' Only the registry, clock, PIN digest and UI are substitutes.
 sub Main()
+    ResetRegistry()
     CheckPinState()
 
     ' PIN-36. Exercise separate playback and ratings stores after PIN faults.
     m.resumeEntries = [{key:"alternate",title:"Demo",position:21}]
     m.watchedMovies = {}
-    m.progressSettings = TestStore()
+    SeedPlayback(m.resumeEntries)
     m.player = {visible:true,state:"playing",position:4,duration:120}
     m.selectedMovie = {key:"main",title:"Demo"}
     m.lastSavedPosition = invalid
@@ -30,20 +31,19 @@ sub Main()
 
     CheckCheckpoints()
     m.active = m.selectedMovie
-    m.ratingStore = TestStore()
-    m.ratingIds = {main:"a",alternate:"b"}
-    m.ratings = ["-b"]
+    LoadVideoRatings()
+    m.ratingIds = {main:String(24,"a"),alternate:String(24,"b")}
+    m.ratings = ["-" + m.ratingIds.alternate]
     if not SaveRating("+") then print "FAIL save rating"
     votes = ParseJson(m.ratingStore.votes)
-    if RatingFor(votes,"a") <> "+" or RatingFor(votes,"b") <> "-" then print "FAIL stored ratings"
+    if RatingFor(votes,m.ratingIds.main) <> "+" or RatingFor(votes,m.ratingIds.alternate) <> "-" then print "FAIL stored ratings"
     if m.ratingStore.DoesExist("state") or m.progressSettings.DoesExist("state") then print "FAIL PIN-36"
     if m.pinStore.DoesExist("votes") or m.pinStore.DoesExist("recent") then print "FAIL PIN-36"
     print "complete"
 end sub
 
 sub CheckCheckpoints()
-    m.progressSettings = TestStore()
-    m.resumeEntries = [{key:"alternate",title:"Demo",position:21}]
+    SeedPlayback([{key:"alternate",title:"Demo",position:21}])
     m.selectedMovie = {key:"main",title:"Demo"}
     m.player = {visible:true,state:"playing",position:0,duration:120}
     m.lastSavedPosition = invalid
@@ -94,30 +94,12 @@ sub CheckCheckpoints()
     if m.lastSavedPosition <> 18 or FindPlaybackPosition("main") <> 18 then print "FAIL rejected flush published"
     store.failFlush = false
     OnPlaybackPosition()
+    if store.writes <> 6 or store.flushes <> 5 then print "FAIL unsafe retry"
+    store.pending = {}
+    LoadPlaybackProgress()
+    OnPlaybackPosition()
     if store.writes <> 7 or store.flushes <> 6 or FindPlaybackPosition("main") <> 30 then print "FAIL retry"
 end sub
-
-function TestStore() as Object
-    return {Write:StoreOne,WriteMulti:StoreMany,Flush:FlushStore,
-        writes:0,flushes:0,failWrite:false,failFlush:false}
-end function
-
-function StoreOne(key as String, value as String) as Boolean
-    m.writes += 1
-    if m.failWrite then return false
-    m[key] = value
-    return true
-end function
-
-function StoreMany(values as Object) as Boolean
-    m.Append(values)
-    return true
-end function
-
-function FlushStore() as Boolean
-    m.flushes += 1
-    return not m.failFlush
-end function
 
 sub CheckPinState()
     ' The offline interpreter does not box these array elements like the TV.

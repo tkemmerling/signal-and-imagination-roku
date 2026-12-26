@@ -25,6 +25,11 @@ sub StartPinEntry()
         print "Signal and Imagination PIN unlock required."
     else
         m.record = invalid
+        issue = HistoryBeforeSetup()
+        if issue <> ""
+            StopPinEntry(StorageMessage(issue))
+            return
+        end if
         m.prompt.text = "Choose a six-digit PIN."
         print "Signal and Imagination PIN setup required."
     end if
@@ -97,6 +102,13 @@ sub SetUpPin(pin as String)
         return
     end if
 
+    ' Recheck before committing setup in case storage changed during entry.
+    issue = HistoryBeforeSetup()
+    if m.settings.Exists("state") then issue = "REG109"
+    if issue <> ""
+        StopPinEntry(StorageMessage(issue))
+        return
+    end if
     salt = NewPinSalt()
     hash = HashPin(salt, pin)
     if Len(salt) <> 36 or Len(hash) <> 64

@@ -1,8 +1,8 @@
 ' Exercise the real resume choices, playback requests and state transitions.
 sub Main()
     m.selectedMovie = {key:"a.mp4", title:"Fixture"}
-    m.resumeEntries = [{key:"b.mp4", position:21}, {key:"a.mp4", position:12}]
-    m.progressSettings = TestStore()
+    m.resumeEntries = [{key:"b.mp4", title:"Fixture", position:21}, {key:"a.mp4", title:"Fixture", position:12}]
+    SeedPlayback(m.resumeEntries)
     m.watchedMovies = {}
     m.checkpointTimer = {Mark:ResetTimer, TotalMilliseconds:Elapsed}
     m.player = {visible:true, state:"playing", position:30, duration:120, errorCode:403}
