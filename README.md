@@ -95,6 +95,7 @@ Physical Roku testing and cloud deployment were skipped.
 | Configure a private library | [Configuration](docs/configuration.md) · [Validate settings](docs/configuration.md#verify-the-target-locally) |
 | Prepare storage and deploy the API | [AWS setup](docs/aws-setup.md) |
 | Add optional artwork | [TMDB posters](docs/tmdb-setup.md) · [Authorized carousel artwork](scripts/carousel.md) |
+| Protect saved settings and investigate missing history | [Saved settings and recovery](docs/registry-recovery.md) |
 | Verify playback on a dedicated device | [Roku setup](docs/roku-setup.md#before-installing) |
 | Help improve the project | [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Report a vulnerability](SECURITY.md) |
 

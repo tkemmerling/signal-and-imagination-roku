@@ -14,6 +14,12 @@ If a previously configured device unexpectedly asks you to choose a PIN, stop wi
 
 Complete the [package check](installation.md#check-the-package) and [service verification](aws-setup.md#verify-the-service) first. The app is sideloaded from your PC. The installer sends a credential-bearing package over local HTTP. Use a trusted private network.
 
+### Protect existing viewing settings
+
+A matching upload checksum verifies the package transfer. Check compatibility and access to saved settings separately. Development builds after v0.17.0 guard against unreadable records and unsuccessful saves. They cannot recover erased data or guarantee preservation across installations.
+
+Read [Saved settings and recovery](registry-recovery.md) before considering an upgrade.
+
 ## Enable developer mode
 
 Follow [Roku's developer setup guide](https://developer.roku.com/dev/docs/developer-setup) for enrollment and device instructions. On the remote, press **Home** three times, **Up** twice, then **Right, Left, Right, Left, Right**. Record the private address, enable the development installer, review the agreement and set the developer password. Allow the device to restart.

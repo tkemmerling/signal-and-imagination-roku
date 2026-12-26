@@ -139,3 +139,24 @@ If a network or channel check fails without a code, verify package inputs, API a
 - **No resume prompt.** Check the exact version, play past five seconds and pause before leaving. A finished file loses its resume entry.
 - **No poster or wrong title.** Filename mode uses title-only cards. Otherwise check the deployed mode, installed build and [TMDB freshness](tmdb-setup.md#preview-matches) or [owned manifest](../scripts/carousel.md). Reopen after publication. Search uses the filename.
 - **Audio test interrupted.** Check mute and volume on the TV before another command. Do not repeat a toggle blindly.
+
+### Saved settings diagnostics
+
+These messages apply to development builds after v0.17.0. A warning may appear after playback closes. If saved data is unexpectedly missing, follow the [recovery guide](registry-recovery.md) before trying playback or changing a rating.
+
+| Code | Displayed message | Recommended action |
+| --- | --- | --- |
+| REG101 | Storage is unavailable. Reopen the channel. | Reopen once. Stop if the condition persists. |
+| REG102 | Playback history could not be read. Progress saving is paused. | Avoid further playback until you have investigated the missing history. |
+| REG103 | Watched history could not be read. Watched updates are paused. | Avoid finishing more titles until you verify watched history. |
+| REG104 | Ratings could not be read. Rating changes are paused. | Leave ratings unchanged. |
+| REG105 | Saved settings use an unsupported format. Updates are paused. | Check the source revision and compatibility with the previous build. |
+| REG106 | Progress could not be saved. Check available storage. | Check for storage warnings and verify the previous resume position. |
+| REG107 | Watched status could not be saved. Reopen the channel. | Reopen and check watched status for the exact version. |
+| REG108 | Your rating could not be saved. Reopen the channel. | Reopen and verify the rating before retrying. |
+| REG109 | Saved changes could not be verified. Reopen the channel. | Stop further changes. Reopen once and check which values persisted. |
+| REG110 | Device storage is running low. | Watch for further warnings and avoid unnecessary changes. |
+| REG111 | Storage is full. Some changes cannot be saved. | Stop operations that add history or ratings. |
+| REG112 | Existing settings were found without PIN information. Setup is paused. | Leave the installation and developer keys unchanged. Do not choose a new PIN. |
+
+Do not uninstall the channel, reset the registry or perform a factory reset to clear a warning.
