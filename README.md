@@ -6,17 +6,17 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-## v0.16.0 Developer Preview
+## v0.17.0 Developer Preview candidate
 
-Guided setup checks your Windows tools, installs missing dependencies and reports incomplete installations. You can also [validate your configuration](docs/configuration.md#verify-the-target-locally) locally before deployment.
+This candidate improves resume accuracy, keeps your last library visible when a refresh fails and lets you retry with OK. Installer and deployment errors now give recovery steps without copying raw error messages. [See what changed](CHANGELOG.md#v0170-developer-preview-candidate).
 
-**[Download the v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip)** · [Installation guide](docs/installation.md) · [Release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) · [Roadmap](ROADMAP.md)
+**[Download the v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip)** · [Installation guide](docs/installation.md) · [v0.16.0 release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) · [Roadmap](ROADMAP.md)
 
-Follow the [Quick Start](#quick-start) for guided setup on Windows.
+The published download above is v0.16.0. If you already have the v0.17.0 source, follow the [Quick Start](#quick-start) from that folder.
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** The public v0.16.0 preview remains unverified on hardware. See the [results from a private test build](docs/hardware-validation.md) on one Roku TV. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** This candidate has not been tested on physical hardware. See the [results from a private test build](docs/hardware-validation.md) on one Roku TV. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
@@ -29,6 +29,7 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 | Source | Setup path |
 | --- | --- |
 | **[v0.16.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0)** | Recommended for first-time users. Follow the guided steps below. |
+| v0.17.0 candidate checkout | Open the folder containing `manifest` and continue to step 2. |
 | [Development branch](https://github.com/tkemmerling/signal-and-imagination-roku/tree/main) | For the latest changes or contributions, [clone `main`](docs/installation.md#option-c-clone-the-development-version) and continue to step 2. |
 | [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) for this earlier release. |
 
@@ -36,7 +37,7 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 
 ### 1. Get the source
 
-If you already extracted v0.16.0, open the folder containing `manifest` and continue to step 2.
+For a reproducible copy of the published v0.16.0 preview, use the steps below. Skip this step if you already have the source.
 
 [Download the v0.16.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) and [extract it](docs/installation.md#option-a-download-the-zip), or clone the release with Git.
 
@@ -115,7 +116,7 @@ From the repository root, with the Python environment active, run the following 
 & ./scripts/check.ps1
 ```
 
-This runs syntax checks, Python suites including setup diagnostics, the carousel and device-state tests, and BrighterScript validation. It builds the default package in memory with fake settings and compares the contents to the checkout. The state tests simulate PIN lockout, playback checkpoints, resume, watched status and ratings.
+This runs syntax checks, Python suites including setup and [diagnostic privacy checks](scripts/test-diagnostics.py), the carousel and device-state tests, and BrighterScript validation. It builds the default package in memory with fake settings and compares the contents to the checkout. The state tests simulate PIN lockout, playback checkpoints, resume, watched status and ratings.
 
 The playback tests call the local API handler with a fake signer and clock. They model a transfer that continues across link expiration and new requests that fail after the link or signing credentials expire. No media service is contacted.
 
@@ -175,7 +176,7 @@ Use synthetic examples. Keep PINs, passwords, tokens, signed links, device ident
 
 ## Project information
 
-See the manifest for [Build 0.16.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
+See the manifest for [Build 0.17.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
 
 ## License
 

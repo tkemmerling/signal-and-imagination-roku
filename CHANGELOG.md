@@ -1,5 +1,25 @@
 # Change log
 
+## v0.17.0 developer preview candidate
+
+### Playback and browsing
+
+- The player reports position every second instead of every five seconds for more accurate resume prompts. Normal saves remain throttled to 15 seconds. Pause and Back still save eligible progress.
+- If a refresh fails, keep browsing the previous library. Automatic refresh waits 60 seconds after failure or cancellation. Press OK on the retry prompt to try again immediately.
+- Retry a failed search or playback request without retyping the query or reselecting the movie. Playback retries request a fresh link for the same version and start position. An error after playback starts returns you to browsing.
+- The channel rejects malformed catalog pages and playback responses and ignores results from canceled requests.
+
+### Saved settings and diagnostics
+
+- The channel checks saved PIN settings after writing them and stays locked if it cannot verify the record. This build fixes a development-only regression that rejected valid integer counters on Roku.
+- [Installer](docs/troubleshooting.md#installation-and-device) and [deployment](docs/troubleshooting.md#deployment-and-access) errors now include recovery guidance. The scripts omit raw console lines and CloudFormation failure reasons. Keep diagnostic output private.
+- Added 24 offline diagnostic tests and expanded simulations of link expiration, checkpoint recovery, PIN storage and SceneGraph callbacks.
+
+### Validation and limits
+
+- Offline checks use synthetic services and device state. The [hardware report](docs/hardware-validation.md) covers private builds on one Roku TV with bundled clips. This candidate has not been installed on a Roku or tested against a live AWS deployment.
+- Use a dedicated test Roku with an empty developer slot. Upgrading may make your PIN, progress and ratings inaccessible. There is no registry backup or restore tool.
+
 ## v0.16.0 developer preview
 
 ### Setup and configuration
