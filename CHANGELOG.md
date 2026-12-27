@@ -1,6 +1,8 @@
 # Change log
 
-## Unreleased
+## v0.18.0 developer preview
+
+Unreleased source-only candidate. The published v0.17.0 preview predates these safeguards.
 
 ### Saved settings and recovery
 
@@ -15,7 +17,8 @@
 
 ### Validation limits
 
-- Completed [twelve registry validation scenarios](docs/hardware-validation.md#registry-safeguards-and-physical-validation) on one Roku TV, including eight persistence checks and four controlled fault simulations.
+- Private builds completed [twelve registry validation scenarios](docs/hardware-validation.md#registry-safeguards-and-physical-validation) on one Roku TV, including eight persistence checks and four controlled fault simulations.
+- Eight additional simulated scenarios verified capacity warnings and save failures. Fresh installation, live streaming and upgrade safety remain unverified for this candidate.
 - Registry backup, import and migration remain unsupported.
 
 ## v0.17.0 developer preview

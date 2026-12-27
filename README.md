@@ -6,17 +6,17 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-## v0.17.0 Developer Preview
+## v0.18.0 Developer Preview candidate
 
-Signal and Imagination v0.17.0 improves resume accuracy, keeps the library available when a refresh fails and gives you recovery steps without copying raw error messages. It also expands automated testing and documents [private Roku TV tests](docs/hardware-validation.md). [See what changed](CHANGELOG.md#v0170-developer-preview).
+This checkout validates saved progress, watched history and ratings. It warns when storage runs low and pauses updates to unreadable records. If you see an unexpected PIN setup prompt, stop before entering digits and read the [recovery guide](docs/registry-recovery.md). [See what changed](CHANGELOG.md#v0180-developer-preview).
 
-**[Download the v0.17.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip)** · [Installation guide](docs/installation.md) · [Release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0) · [Roadmap](ROADMAP.md)
+To test v0.18.0, open this checkout in the folder containing `manifest` and [preview setup](#2-preview-setup). The published v0.17.0 download below predates these safeguards.
 
-Already have the v0.17.0 source? Open the folder containing `manifest` and [preview setup](#2-preview-setup).
+**[Download the v0.17.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip)** · [Installation guide](docs/installation.md) · [v0.17.0 release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0) · [Roadmap](ROADMAP.md)
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** This preview has not been tested on physical hardware. See the [results from a private test build](docs/hardware-validation.md) on one Roku TV. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** Neither this candidate nor the v0.17.0 distribution has been verified on physical hardware. The [one-TV results](docs/hardware-validation.md) cover private test builds. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
@@ -175,7 +175,7 @@ Use synthetic examples. Keep PINs, passwords, tokens, signed links, device ident
 
 ## Project information
 
-See the manifest for [Build 0.17.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
+See the manifest for [Build 0.18.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
 
 ## License
 

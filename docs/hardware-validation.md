@@ -2,13 +2,13 @@
 
 [Project overview](../README.md) / [Roku setup](roku-setup.md) / Hardware validation
 
-**The published v0.17.0 and v0.16.0 Developer Previews remain unverified on physical hardware.** The private builds below used bundled media and separate test storage. Their results do not establish fresh installation, live streaming or upgrade safety for either public release.
+**The v0.18.0 candidate and the published v0.17.0 and v0.16.0 previews remain unverified on physical hardware.** The private builds below used bundled media and separate test storage. Their results do not establish fresh installation, live streaming or upgrade safety for these distributions.
 
 Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
 
 ## Test scope
 
-On December 22 and 23, 2026, we tested private development builds on one Roku TV (C134X, Roku OS 16.0.4 build 853). The channel used a separate registry namespace, a synthetic catalog and bundled clips. We sent remote commands over the local network and checked screens, player positions and selected console messages. A viewer assessed picture and sound on the TV.
+On December 22 and 23, 2026, we tested private Lab C builds on one Roku TV (C134X, Roku OS 16.0.4 build 853). The channel used a separate registry namespace, a synthetic catalog and bundled clips. We sent remote commands over the local network and checked screens, player positions and selected console messages. A viewer assessed picture and sound on the TV.
 
 A pass applies only to the build and conditions listed. Failed means we observed an incorrect result. Blocked means a prerequisite prevented the check. Untested means we did not run that scenario.
 
@@ -54,7 +54,7 @@ The counter validation regression arose during development after v0.16.0. [PR #2
 
 ## Registry safeguards and physical validation
 
-Private development builds with safeguards added after v0.17.0 passed all twelve checks on one Roku TV. The first eight used the device registry. The last four used simulated faults. These results do not cover the published v0.17.0 preview, other devices or other firmware versions.
+Private builds on the same Roku TV (C134X, Roku OS 16.0.4 build 853) passed all twelve checks. Lab D (0.17.150) used an isolated registry namespace for the first eight. Lab D.1 (0.17.151) simulated the last four faults. Lab D.2 (0.17.152) and Lab D.3 (0.17.153) tested follow-up fixes with simulated storage. These private build numbers identify test packages only.
 
 Use a dedicated test Roku, an isolated registry namespace, disposable settings and synthetic media. Record the starting values privately. Use controlled fault injection for damaged records, missing PIN information, capacity limits and failed saves. Never fill the real registry or damage existing user records to reproduce a failure.
 

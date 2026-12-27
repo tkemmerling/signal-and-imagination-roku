@@ -24,7 +24,7 @@ The channel rebuilds Favorites from positive votes and available catalog entries
 
 ## When saved settings cannot be read
 
-The safeguards below apply to development builds after v0.17.0. The published v0.17.0 preview predates them.
+The v0.18.0 candidate is the first preview to include these safeguards. The published v0.17.0 preview predates them.
 
 After unlock, the app checks resume positions, watched history and ratings independently. If anything looks missing, check the title and version before playing or voting again. If the discrepancy persists, stop and [report the symptom](#reporting-a-problem-safely).
 
@@ -39,7 +39,7 @@ After unlock, the app checks resume positions, watched history and ratings indep
 
 Completion requires both resume and watched records. A failed registry flush suspends all further history and rating writes for the session. The app never prunes older entries to free space. See [saved settings diagnostics](troubleshooting.md#saved-settings-diagnostics) for the next step.
 
-If the PIN record is missing, the development build checks for existing history and ratings before allowing setup. Even an empty saved list blocks setup. If storage is unavailable or the PIN record is unreadable, the channel stays locked. Do not choose a replacement PIN on a previously configured device.
+If the PIN record is missing, the channel checks for existing history and ratings before allowing setup. Even an empty saved list blocks setup. If storage is unavailable or the PIN record is unreadable, the channel stays locked. Do not choose a replacement PIN on a previously configured device.
 
 ### Rating messages
 

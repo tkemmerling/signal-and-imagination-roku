@@ -68,7 +68,7 @@ For the projected artwork layout, see [carousel textures](../scripts/carousel.md
 
 ## Registry integrity
 
-In development builds after v0.17.0, [RegistryStorage.brs](../components/RegistryStorage.brs) validates each history or ratings list as a whole. A single invalid entry suspends writes to that list so a later save cannot silently discard neighboring entries.
+In the v0.18.0 candidate, [RegistryStorage.brs](../components/RegistryStorage.brs) validates each history or ratings list as a whole. A single invalid entry suspends writes to that list so a later save cannot silently discard neighboring entries.
 
 1. Validate the proposed records and serialize them.
 2. Verify that each stored value still matches the baseline loaded or last confirmed by the channel.
