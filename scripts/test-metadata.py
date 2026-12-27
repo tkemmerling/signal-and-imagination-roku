@@ -275,6 +275,402 @@ class Boundaries(unittest.TestCase):
                 settings.settings()
 
 
+class OwnedArtwork(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Generate small solid-color fixtures with the already installed renderer dependency.
+        def jpeg(width, height):
+            return subprocess.check_output([
+                "node", "-e", """
+                const jpeg = require(process.argv[1])
+                const width = +process.argv[2], height = +process.argv[3]
+                process.stdout.write(jpeg.encode({width, height, data:Buffer.alloc(width*height*4, 99)}).data)
+                """, str(settings.LOCAL / "node_modules/jpeg-js"), str(width), str(height)])
+        cls.background = jpeg(1280, 720)
+        cls.sheet = jpeg(880, 960)
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.local = self.root / ".local"
+        self.cache = self.local / "owned"
+        images = self.cache / "images"
+        images.mkdir(parents=True)
+        self.poster = images / "sample.jpg"
+        self.poster.write_bytes((HERE.parent / "images/splash-sd.jpg").read_bytes())
+        self.bg = images / "sky.jpg"
+        self.bg.write_bytes(self.background)
+        self.sha = owned["digest"]
+        self.name = self.sha(self.background) + ".jpg"
+        self.texture = self.cache / "flow-v2" / (self.sha(self.sheet) + ".jpg")
+        self.texture.parent.mkdir()
+        self.texture.write_bytes(self.sheet)
+        self.item = {"title": "Example", "poster": self.poster.name, "allowTransform": True,
+                     "sha256": self.sha(self.poster.read_bytes())}
+        self.manifest = {"source": "owned", "videos": {VIDEO: "1"}, "titles": {"1": self.item}}
+        self.preview = self.cache / "flow-v2-preview.json"
+        self.report = self.cache / "flow-v2-offline-preview.json"
+        self.target = owned["TARGET"]
+        self.objects = {}
+        self.client = Mock()
+        self.client.get_paginator.return_value.paginate.side_effect = self.pages
+        self.client.get_object.side_effect = lambda Key, **kw: {"Body": io.BytesIO(self.objects[Key])}
+        self.client.put_object.side_effect = self.put
+        self.session = self.enterContext(patch.dict(owned["main"].__globals__, LOCAL=self.local,
+            settings=Mock(side_effect=AssertionError), checked_session=Mock(side_effect=AssertionError),
+            installed_endpoint=Mock(side_effect=AssertionError)))
+        for call in ("socket.socket.connect", "socket.getaddrinfo", "boto3.client", "boto3.Session"):
+            self.enterContext(patch(call, side_effect=AssertionError))
+
+    def pages(self, **kwargs):
+        return [{}] + [{"Contents": [{"Key": k, "ETag": '"' + hashlib.md5(v).hexdigest() + '"'}]}
+                       for k, v in self.objects.items()]
+
+    def put(self, Key, Body, **kwargs):
+        if Key in self.objects:
+            self.assertEqual(kwargs["IfMatch"], '"' + hashlib.md5(self.objects[Key]).hexdigest() + '"')
+        else:
+            self.assertEqual(kwargs["IfNoneMatch"], "*")
+        self.objects[Key] = Body
+
+    def backdrop(self):
+        self.item["backdrop"] = {"file": self.bg.name, "sha256": self.sha(self.background), "allowPublish": True}
+        return self.item["backdrop"]
+
+    def receipt(self):
+        raw = json.dumps(self.manifest).encode()
+        (self.cache / "index.json").write_bytes(raw)
+        (self.cache / "render.json").write_bytes(json.dumps({
+            "manifest": self.sha(raw), "textures": {self.item["sha256"]: self.texture.stem}}).encode())
+
+    def prepare(self):
+        self.receipt()
+        return owned["prepare"](self.cache)
+
+    def run_cli(self, *args):
+        self.receipt()
+        with patch.object(sys, "argv", ["publish-flow.py", *args]):
+            owned["main"]()
+
+    def measure(self, success=True):
+        self.receipt()
+        scripts = self.root / "scripts"
+        scripts.mkdir(exist_ok=True)
+        for name in ("measure-backdrops.ps1", "publish-flow.py", "settings.py", "config_validation.py"):
+            shutil.copyfile(HERE / name, scripts / name)
+        shutil.copytree(settings.LOCAL / "node_modules/jpeg-js", self.local / "node_modules/jpeg-js",
+                        dirs_exist_ok=True)
+        result = subprocess.run(["pwsh", "-NoProfile", "-File", str(scripts / "measure-backdrops.ps1")],
+                                capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stderr)
+        return json.loads((self.cache / "backdrop-levels.json").read_bytes())
+
+    def publication(self, live=False):
+        self.receipt()
+        index_data, files, blocked, manifest = owned["build"](self.cache)
+        self.assertFalse(blocked)
+        owned["publish"](self.client, {"bucket": "test"}, self.cache, index_data, files, manifest, live)
+
+    def test_A01_poster_only(self):
+        result, files = self.prepare()
+        self.assertEqual(result["titles"]["1"], {"title": "Example", "poster": next(iter(files))})
+
+    def test_A02_no_background(self):
+        self.item["overview"] = "Story"
+        self.assertNotIn("backdrop", self.prepare()[0]["titles"]["1"])
+
+    def test_A03_no_overview(self):
+        self.backdrop()
+        self.assertNotIn("overview", self.prepare()[0]["titles"]["1"])
+
+    def test_A04_versions(self):
+        self.manifest["videos"]["other.mkv"] = "1"
+        self.backdrop()
+        data, files = self.prepare()
+        self.assertEqual((len(data["videos"]), len(data["titles"]), len(files)), (2, 1, 2))
+
+    def test_A05_unmapped(self):
+        data, _ = self.prepare()
+        self.assertNotIn("Movies/Control.mp4", data["videos"])
+
+    def test_A06_receipt(self):
+        self.assertEqual(self.prepare(), owned["prepare"](self.cache))
+
+    def test_B01_source(self):
+        self.manifest["source"] = "tmdb"
+        self.assertRaises(SystemExit, self.prepare)
+
+    def test_B02_duplicate(self):
+        self.receipt()
+        (self.cache / "index.json").write_bytes(b'{"source":"owned","source":"owned"}')
+        with self.assertRaisesRegex(SystemExit, "Duplicate"):
+            owned["prepare"](self.cache)
+
+    def test_B03_unknown(self):
+        self.item["extra"] = True
+        self.assertRaises(SystemExit, self.prepare)
+
+    def test_B04_missing_title(self):
+        self.manifest["videos"][VIDEO] = "absent"
+        self.assertRaises(SystemExit, self.prepare)
+
+    def test_B05_bad_keys(self):
+        for key in ("../file.mp4", "_tmdb/a.mp4", "file.txt", "/x.mp4", "x//a.mkv", "a\\b.mp4"):
+            self.manifest["videos"] = {key: "1"}
+            self.assertRaises(SystemExit, self.prepare)
+
+    def test_B06_permission_type(self):
+        self.backdrop()["allowPublish"] = 1
+        self.assertRaises(SystemExit, self.prepare)
+        self.item.pop("backdrop")
+        self.item["allowTransform"] = "true"
+        self.assertRaises(SystemExit, self.prepare)
+
+    def test_C01_image(self):
+        self.backdrop()
+        data, files = self.prepare()
+        key = owned["PREFIX"] + "images/" + self.name
+        self.assertEqual(data["titles"]["1"]["backdrop"], key)
+        self.assertEqual(files[key], self.bg)
+
+    def test_C02_no_permission(self):
+        self.backdrop().pop("allowPublish")
+        self.run_cli("--offline")
+        self.assertEqual(json.loads(self.report.read_bytes())["missingBackdropApprovals"], ["1"])
+        with self.assertRaisesRegex(SystemExit, "permission"):
+            self.run_cli("--live")
+
+    def test_C03_wrong_digest(self):
+        self.backdrop()["sha256"] = "a" * 64
+        self.assertRaises(SystemExit, self.prepare)
+
+    def test_C04_missing_or_linked(self):
+        self.backdrop()
+        self.bg.unlink()
+        self.assertRaises(SystemExit, self.prepare)
+        original = self.root / "original.jpg"
+        original.write_bytes(self.background)
+        try:
+            self.bg.hardlink_to(original)
+        except PermissionError:
+            # Restricted Windows runners can deny link creation. Simulate only the link count.
+            self.bg.write_bytes(self.background)
+            stat = Path.stat
+
+            def linked(path, **kwargs):
+                info = stat(path, **kwargs)
+                if path == self.bg:
+                    return Mock(st_nlink=2, st_mode=info.st_mode, st_size=info.st_size)
+                return info
+
+            self.enterContext(patch.object(Path, "stat", linked))
+        with self.assertRaisesRegex(SystemExit, "linked"):
+            self.prepare()
+
+    def test_C05_path_escape(self):
+        for name in ("../sky.jpg", str(self.bg), "sub/sky.jpg", r"..\sky.jpg"):
+            self.backdrop()["file"] = name
+            self.assertRaises(SystemExit, self.prepare)
+
+    def test_C06_bad_image(self):
+        for data in (b"\xff\xd8broken\xff\xd9", self.sheet, b"\xff\xd8" + bytes(8388608) + b"\xff\xd9"):
+            self.bg.write_bytes(data)
+            self.backdrop()["sha256"] = self.sha(data)
+            with self.assertRaisesRegex(SystemExit, "JPEG"):
+                self.prepare()
+
+    def overview(self, text):
+        self.item["overview"] = text
+        self.assertEqual(self.prepare()[0]["titles"]["1"]["overview"], text)
+
+    def test_D01_plain(self):
+        self.overview("An example.")
+
+    def test_D02_unicode(self):
+        self.overview("Caf\u00e9\n\n\u2605\r\nFin.")
+
+    def test_D03_limit(self):
+        self.overview("\U0001f30d" * 2000)
+
+    def test_D04_too_long(self):
+        self.assertRaises(SystemExit, self.overview, "x" * 2001)
+
+    def test_D05_invalid(self):
+        for text in ("  ", None, 1, "a\x00b", "\ud800"):
+            self.assertRaises(SystemExit, self.overview, text)
+
+    def test_D06_scroll(self):
+        self.overview("Opening line\n" + "A long synthetic story. " * 60 + "\nClosing line")
+
+    def test_E01_legacy(self):
+        (self.bg.parent / "w1280-a.jpg").write_bytes(self.background)
+        self.assertIn("w1280-a.jpg", self.measure())
+
+    def test_E02_hash(self):
+        self.backdrop()
+        levels = self.measure()
+        self.assertEqual(list(levels), [self.name])
+        self.assertEqual(len(levels[self.name]), 2)
+
+    def test_E03_same_bytes(self):
+        self.backdrop()
+        (self.bg.parent / "w1280-a.jpg").write_bytes(self.background)
+        levels = self.measure()
+        self.assertEqual(levels["w1280-a.jpg"], levels[self.name])
+
+    def test_E04_modified(self):
+        self.backdrop()
+        before = self.measure()
+        stamp = self.bg.stat().st_mtime_ns
+        self.bg.write_bytes(self.sheet)
+        os.utime(self.bg, ns=(stamp, stamp))
+        self.assertEqual(before, self.measure(False))
+
+    def test_E05_stale(self):
+        (self.cache / "backdrop-levels.json").write_bytes(b'{"old.jpg":[1,2]}')
+        (self.bg.parent / self.name).write_bytes(self.background)
+        self.assertEqual(self.measure(), {})
+
+    def test_E06_missing_directory(self):
+        shutil.rmtree(self.bg.parent)
+        self.assertEqual(self.measure(), {})
+
+    def test_F01_deduplicate(self):
+        self.backdrop()
+        self.manifest["titles"]["2"] = dict(self.item, title="Another")
+        self.manifest["videos"]["another.mp4"] = "2"
+        self.run_cli("--offline")
+        assets = json.loads(self.report.read_bytes())["assets"]
+        self.assertEqual(len(assets), 2)
+        for record in assets.values():
+            self.assertEqual(record["titles"], ["1", "2"])
+
+    def test_F02_changed_poster(self):
+        self.receipt()
+        self.poster.write_bytes(b"changed")
+        self.assertRaises(SystemExit, owned["prepare"], self.cache)
+
+    def test_F03_changed_sheet(self):
+        self.receipt()
+        self.texture.write_bytes(b"changed")
+        self.assertRaises(SystemExit, owned["prepare"], self.cache)
+
+    def test_F04_changed_backdrop(self):
+        self.backdrop()
+        self.receipt()
+        self.bg.write_bytes(self.sheet)
+        self.assertRaises(SystemExit, owned["prepare"], self.cache)
+
+    def test_F05_stale_receipt(self):
+        self.receipt()
+        self.item["overview"] = "New"
+        (self.cache / "index.json").write_bytes(json.dumps(self.manifest).encode())
+        with self.assertRaisesRegex(SystemExit, "freshly rendered"):
+            owned["prepare"](self.cache)
+
+    def test_F06_private_fields(self):
+        self.backdrop()
+        data, _ = self.prepare()
+        title = data["titles"]["1"]
+        self.assertEqual(set(title), {"poster", "backdrop", "title"})
+        for key in ("poster", "backdrop"):
+            self.assertRegex(title[key], r"^_tmdb/owned-v1/(flow-v2|images)/[a-f0-9]{64}\.jpg$")
+
+    def test_G01_no_credentials(self):
+        with patch.dict(os.environ, {k: v for k, v in os.environ.items() if not k.startswith("AWS_")}, clear=True):
+            self.run_cli("--offline")
+        self.assertFalse(json.loads(self.report.read_bytes())["destinationVerified"])
+
+    def test_G02_no_session(self):
+        self.run_cli("--offline")
+        for key in ("settings", "checked_session", "installed_endpoint"):
+            self.session[key].assert_not_called()
+
+    def test_G03_no_network(self):
+        with patch("socket.create_connection", side_effect=AssertionError) as connection:
+            self.backdrop()
+            self.run_cli("--offline")
+            connection.assert_not_called()
+
+    def test_G04_deterministic(self):
+        self.run_cli("--offline")
+        first = self.report.read_bytes()
+        self.run_cli("--offline")
+        self.assertEqual(first, self.report.read_bytes())
+        self.assertFalse(self.preview.exists())
+
+    def test_G05_exclusive(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_cli("--live", "--offline")
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_G06_offline_cannot_publish(self):
+        self.run_cli("--offline")
+        shutil.copyfile(self.report, self.preview)
+        self.assertRaises(SystemExit, self.publication, True)
+        self.client.put_object.assert_not_called()
+
+    def test_H01_empty(self):
+        self.backdrop()
+        self.publication()
+        self.client.put_object.assert_not_called()
+        self.assertEqual(len(json.loads(self.preview.read_bytes())["pending"]), 2)
+        self.publication(True)
+        self.assertEqual(len(self.objects), 3)
+        self.assertEqual(self.client.put_object.call_args.kwargs["Key"], self.target)
+
+    def test_H02_reuse_conflict(self):
+        key = next(iter(self.prepare()[1]))
+        self.objects[key] = self.sheet
+        self.publication()
+        self.assertEqual(json.loads(self.preview.read_bytes())["pending"], [])
+        self.objects[key] = b"other"
+        self.assertRaises(SystemExit, self.publication)
+        self.client.put_object.assert_not_called()
+
+    def test_H03_protect(self):
+        index_data, _ = self.prepare()
+        for old in (dict(index_data, videos={"other.mp4": "1"}), dict(index_data, videos={VIDEO: "2"}),
+                    dict(index_data, titles={"2": {}}), dict(index_data, titles={"1": {"overview": "old"}})):
+            self.objects[self.target] = json.dumps(old).encode()
+            self.assertRaises(SystemExit, self.publication)
+        self.client.put_object.assert_not_called()
+
+    def test_H04_stale(self):
+        self.publication()
+        self.item["overview"] = "Changed"
+        self.assertRaises(SystemExit, self.publication, True)
+        self.client.put_object.assert_not_called()
+        self.publication()
+        def concurrent(**kwargs):
+            self.put(**kwargs)
+            self.objects[self.target] = b"concurrent"
+        self.client.put_object.side_effect = concurrent
+        self.assertRaises(SystemExit, self.publication, True)
+        self.assertEqual(self.objects[self.target], b"concurrent")
+
+    def test_H05_incomplete(self):
+        self.publication()
+        self.client.put_object.side_effect = TimeoutError
+        self.assertRaises(TimeoutError, self.publication, True)
+        self.client.put_object.side_effect = lambda **kwargs: None
+        self.assertRaises(SystemExit, self.publication, True)
+        self.assertFalse(any(c.kwargs["Key"] == self.target for c in self.client.put_object.call_args_list))
+
+    def test_H06_readback(self):
+        before = json.dumps(self.prepare()[0]).encode()
+        self.objects[self.target] = before
+        self.item["overview"] = "Reviewed"
+        self.publication()
+        self.assertEqual((self.cache / ("previous-" + self.sha(before) + ".json")).read_bytes(), before)
+        def mismatch(**kwargs):
+            self.put(**kwargs)
+            if kwargs["Key"] == self.target:
+                self.objects[self.target] = b"unexpected"
+        self.client.put_object.side_effect = mismatch
+        with self.assertRaisesRegex(SystemExit, "Index verification"):
+            self.publication(True)
+
+
 if __name__ == "__main__":
     # Keep simulated operator output out of successful runs, but show it on failure.
     unittest.main(buffer=True)
