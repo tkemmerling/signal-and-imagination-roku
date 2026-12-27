@@ -12,11 +12,10 @@
 
 ## Proposed milestones
 
-Registry preservation is the next investigation. Version targets may change as we learn from testing.
+The [registry investigation](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16) is complete. The [v0.18.0 candidate](CHANGELOG.md#v0180-developer-preview) adds verified saves and storage warnings. [Recovery limits](docs/registry-recovery.md#recovery-limits) still apply. Independent hardware validation is next.
 
 | Target | Goal | How to check it |
 | --- | --- | --- |
-| v0.18.0 | Investigate registry preservation | Document what Roku supports for PIN records, progress and ratings. Test any recovery approach with disposable data. If reliable recovery is unavailable, document that limit and keep fresh installs as the recommendation. |
 | v0.19.0 | Validate on independent hardware | Record the model and firmware, then verify a fresh install, PIN gating, navigation, video, sound, resume and ratings on a dedicated test Roku. Assess upgrades separately. |
 | v1.0.0 | Make setup and playback reproducible | Have an independent tester follow the published guide from a clean checkout through playback. Publish tested configurations, known limits and the supported upgrade policy. |
 
