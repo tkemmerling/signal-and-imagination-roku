@@ -54,7 +54,7 @@ The counter validation regression arose during development after v0.16.0. [PR #2
 
 ## Registry safeguards awaiting physical validation
 
-The development safeguards added after v0.17.0 passed offline simulations. All checks below are pending on hardware. The earlier private tests above do not cover these changes.
+The development safeguards added after v0.17.0 passed offline simulations. The checklist below distinguishes persistence checks from simulated faults. The earlier private tests above predate these safeguards.
 
 Use a dedicated test Roku, an isolated registry namespace, disposable settings and synthetic media. Record the starting values privately. Use controlled fault injection for damaged records, missing PIN information, capacity limits and failed saves. Never fill the real registry or damage existing user records to reproduce a failure.
 
@@ -72,5 +72,18 @@ Use a dedicated test Roku, an isolated registry namespace, disposable settings a
 | HW-REG-10 | A simulated missing PIN with existing history blocks setup and displays REG112. |
 | HW-REG-11 | Simulated capacity warnings appear after playback without duplicate notices. |
 | HW-REG-12 | A simulated verification failure leaves the last verified values visible and blocks affected writes. |
+
+### Private fault simulations on one Roku TV
+
+A private development build ran four scenarios with synthetic in-memory history and ratings. Each launch recreated the test data. These observations cover the screen and player behavior of that build only. They do not establish real registry recovery, persistence across restarts or behavior of a published release.
+
+| Check | Observation |
+| --- | --- |
+| HW-REG-09 | REG104 appeared. A vote failed while an independent resume position changed from 0:41 to 0:07. |
+| HW-REG-10 | REG112 hid the library and blocked setup when the simulation supplied history without PIN information. No digits were entered on that screen. |
+| HW-REG-11 | At 4,096 simulated bytes free, REG110 appeared after playback closed. The next save advanced the position from 0:07 to 0:11 with no repeat warning observed over 14 seconds. |
+| HW-REG-12 | REG109 appeared after a stale read-back. The previous Dislike remained visible through two failed Like attempts. |
+
+**Follow-up pending.** The tested build suggested retrying a rating even when updates were suspended. On a corrected build, repeat HW-REG-09 and HW-REG-12. Confirm the detail message agrees with the banner, including after the banner expires. Check that a held OK does not repeat a write, a successful save clears an old rating error, and unrelated notices survive.
 
 Record physical observations separately from injected failures. Follow the [reporting guidance](registry-recovery.md#reporting-a-problem-safely) and keep synthetic test results separate from evidence of real device recovery.

@@ -12,7 +12,8 @@ try {
         MovieProgress = 'LoadPlaybackProgress', 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
             'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
         PrivateChannelScene = 'OnPlayerState', 'OnKeyEvent'
-        VideoRatings = 'LoadVideoRatings', 'SaveRating', 'VideoRatingId', 'ToggleRating', 'RatingFor', 'LikedVideos'
+        Home = 'Notify'
+        VideoRatings = 'HandleRatingKey', 'PaintRatings', 'PaintThumb', 'RatingFailureMessage', 'LoadVideoRatings', 'SaveRating', 'VideoRatingId', 'ToggleRating', 'RatingFor', 'LikedVideos'
     }
     foreach ($component in $routines.Keys) {
         $source = Get-Content "components/$component.brs" -Raw
@@ -44,7 +45,7 @@ try {
     $registry = (Get-Content scripts/test-registry.brs -Raw) + "`n" + $code.Substring($code.IndexOf('sub BootPin('))
     $registry | Set-Content .local/check-registry.brs -Encoding utf8NoBOM
     [string[]]$lines = @(& .local/node_modules/.bin/brs.cmd .local/check-registry.brs 2>&1)
-    $expected = 1..48 | ForEach-Object { 'PASS REG-{0:D2}' -f $_ }
+    $expected = 1..72 | ForEach-Object { 'PASS REG-{0:D2}' -f $_ }
     $results = @($lines -cmatch '^PASS REG-[0-9]{2}$')
     $unexpected = @($lines | Where-Object { $_ -cne $warning -and $_ -cnotmatch $allowed -and $_ -cnotmatch '^PASS REG-[0-9]{2}$' })
     if ($LASTEXITCODE -ne 0 -or $unexpected.Count -ne 1 -or $unexpected[0] -cne $parseError -or
@@ -52,7 +53,7 @@ try {
         $ids = $lines -cmatch '^FAIL REG-[0-9]{2}$'
         throw "Registry checks failed or produced unexpected output. $ids"
     }
-    Write-Output '[PASS] REG-01 through REG-48 including storage recovery and diagnostic privacy'
+    Write-Output '[PASS] REG-01 through REG-72 including storage recovery and diagnostic privacy'
 } finally {
     Pop-Location
 }

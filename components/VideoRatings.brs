@@ -73,11 +73,24 @@ sub RefreshFavorites()
     m.favoritesDirty = false
 end sub
 
-function SaveRating(value as String) as Boolean
+function RatingFailureMessage(attempt as Object) as String
+    if m.flushUncertain then return "Saving is paused. Reopen the channel."
+    status = m.storageRecords.votes.status
+    if status = "Unavailable" then return "Storage is unavailable. Reopen the channel."
+    if status = "Corrupt" then return "Ratings could not be read. Rating changes are paused."
+    if status = "Unsupported" then return "Saved ratings use an unsupported format. Changes are paused."
+    if status = "Unverified" then return "Rating changes could not be verified. Reopen the channel."
+    if attempt.capacityBlocked = true then return "There is not enough storage to save this rating."
+    if attempt.submitted = true then return "Your rating could not be saved. Reopen the channel."
+    return "Your rating could not be saved."
+end function
+
+function SaveRating(value as String, attempt = invalid as Dynamic) as Boolean
     id = VideoRatingId(m.active.key)
     if id = "" or m.ratingStore = invalid then return false
     updated = ToggleRating(m.ratings,id,value)
-    if not SaveHistory(m.ratingStore, {votes:updated}, "REG108") then return false
+    if attempt <> invalid then attempt.submitted = true
+    if not SaveHistory(m.ratingStore, {votes:updated}, "REG108", attempt) then return false
     m.ratings = updated
     m.favoritesDirty = true
     return true
@@ -136,7 +149,15 @@ function HandleRatingKey(key as String) as Boolean
         m.ratingHeld = true
         value = "+"
         if m.detailAction = 2 then value = "-"
-        if not SaveRating(value) then Notify("Could not save your rating. Please try again.")
+        ' A warning may have been shown earlier for a different operation.
+        attempt = {}
+        if SaveRating(value, attempt)
+            if m.ui.status.text = m.ratingNotice then Notify("")
+            m.ratingNotice = invalid
+        else
+            m.ratingNotice = RatingFailureMessage(attempt)
+            Notify(m.ratingNotice)
+        end if
     else
         return false
     end if

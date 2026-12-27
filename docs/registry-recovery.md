@@ -41,6 +41,15 @@ Completion requires both resume and watched records. A failed registry flush sus
 
 If the PIN record is missing, the development build checks for existing history and ratings before allowing setup. Even an empty saved list blocks setup. If storage is unavailable or the PIN record is unreadable, the channel stays locked. Do not choose a replacement PIN on a previously configured device.
 
+### Rating messages
+
+If a rating fails, the badge and Favorites keep the last verified choice. A banner may appear only once per session. The detail message describes the current attempt.
+
+- If ratings are unreadable or use an unsupported format, leave the saved records intact. Report the code and the channel version.
+- If the channel asks you to reopen it, exit and reopen once. Check the rating before voting again. Reopening does not guarantee recovery.
+- A low-storage warning alone does not mean the vote failed. If the detail message says there is insufficient space, the change would have increased storage use. Smaller changes may still succeed.
+- If the problem persists, follow the reporting guidance below. Do not clear saved settings.
+
 ## Recovery limits
 
 [Roku separates registry data by developer ID](https://developer.roku.com/dev/docs/roregistry). An earlier build might regain access to a record if a compatibility problem prevented it from being read. Reinstalling cannot recreate deleted records. Uninstalling or performing a factory reset can erase data.
