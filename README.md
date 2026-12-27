@@ -6,17 +6,17 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
-## v0.18.0 Developer Preview candidate
+## v0.18.0 Developer Preview
 
-This checkout validates saved progress, watched history and ratings. It warns when storage runs low and pauses updates to unreadable records. If you see an unexpected PIN setup prompt, stop before entering digits and read the [recovery guide](docs/registry-recovery.md). [See what changed](CHANGELOG.md#v0180-developer-preview).
+Signal and Imagination v0.18.0 checks saved playback progress, watched history and ratings. It verifies writes, warns when storage runs low and pauses updates to unreadable records. If you see an unexpected PIN setup prompt, stop before entering digits and read the [recovery guide](docs/registry-recovery.md). [See what changed](CHANGELOG.md#v0180-developer-preview).
 
-To test v0.18.0, open this checkout in the folder containing `manifest` and [preview setup](#2-preview-setup). The published v0.17.0 download below predates these safeguards.
+Already have the v0.18.0 source? Open the folder containing `manifest` and [preview setup](#2-preview-setup).
 
-**[Download the v0.17.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip)** · [Installation guide](docs/installation.md) · [v0.17.0 release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0) · [Roadmap](ROADMAP.md)
+**[Download the v0.18.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.18.0.zip)** · [Installation guide](docs/installation.md) · [v0.18.0 release notes](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.18.0) · [Roadmap](ROADMAP.md)
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** Neither this candidate nor the v0.17.0 distribution has been verified on physical hardware. The [one-TV results](docs/hardware-validation.md) cover private test builds. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** The published v0.18.0 preview has not been verified on physical hardware. The [one-TV results](docs/hardware-validation.md) cover private test builds. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
@@ -28,24 +28,25 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 
 | Source | Setup path |
 | --- | --- |
-| **[v0.17.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0)** | Recommended for first-time users. Follow the guided steps below. |
+| **[v0.18.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.18.0)** | Recommended for first-time users. Follow the guided steps below. |
 | [Development branch](https://github.com/tkemmerling/signal-and-imagination-roku/tree/main) | For the latest changes or contributions, [clone `main`](docs/installation.md#option-c-clone-the-development-version) and continue to step 2. |
-| [v0.16.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) | Use [guided setup](docs/installation.md#guided-setup) to reproduce the previous preview. |
+| [v0.17.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.17.0) | Use [guided setup](docs/installation.md#guided-setup) to reproduce the previous preview. |
+| [v0.16.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) | Use [guided setup](docs/installation.md#guided-setup) to reproduce this earlier preview. |
 | [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) for this earlier release. |
 
 **Requirements.** Use Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. You need internet access for downloads. Git is optional for ZIP users.
 
 ### 1. Get the source
 
-[Download the v0.17.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip) and [extract it](docs/installation.md#option-a-download-the-zip), or clone the release with Git.
+[Download the v0.18.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.18.0.zip) and [extract it](docs/installation.md#option-a-download-the-zip), or clone the release with Git.
 
 ```powershell
-git clone --branch v0.17.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
+git clone --branch v0.18.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
 Set-Location signal-and-imagination-roku
 git describe --tags --exact-match
 ```
 
-The last command should print `v0.17.0`. A detached HEAD message is normal when cloning a release tag.
+The last command should print `v0.18.0`. A detached HEAD message is normal when cloning a release tag.
 
 ### 2. Preview setup
 
