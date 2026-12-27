@@ -84,6 +84,12 @@ A private development build ran four scenarios with synthetic in-memory history 
 | HW-REG-11 | At 4,096 simulated bytes free, REG110 appeared after playback closed. The next save advanced the position from 0:07 to 0:11 with no repeat warning observed over 14 seconds. |
 | HW-REG-12 | REG109 appeared after a stale read-back. The previous Dislike remained visible through two failed Like attempts. |
 
-**Follow-up pending.** The tested build suggested retrying a rating even when updates were suspended. On a corrected build, repeat HW-REG-09 and HW-REG-12. Confirm the detail message agrees with the banner, including after the banner expires. Check that a held OK does not repeat a write, a successful save clears an old rating error, and unrelated notices survive.
+### Rating message follow-up on Lab D.2
+
+On the same TV, a private build with simulated storage repeated HW-REG-09 and HW-REG-12. The rating detail message agreed with REG104 and REG109 on the first attempt and after banner expiry. No duplicate banner appeared. Progress still saved with unreadable ratings. After a stale read-back the previous Dislike, resume point and Favorites membership remained intact.
+
+A 1.8-second OK hold left Like selected with focus retained. At zero simulated bytes free, a new Like failed and removing an existing Like succeeded. Navigation cleared the old error before the successful removal. Exact write counts, clearing an error on success alone and preserving unrelated notices were verified offline.
+
+**Capacity follow-up pending.** Lab D.2 displayed REG111 followed by REG108 for the blocked Like. On a corrected build, verify that blocked ratings and growing watched updates show their capacity warning without REG108 or REG107. Check that blocked progress still produces REG106 after playback and that injected write failures still produce their respective warnings.
 
 Record physical observations separately from injected failures. Follow the [reporting guidance](registry-recovery.md#reporting-a-problem-safely) and keep synthetic test results separate from evidence of real device recovery.

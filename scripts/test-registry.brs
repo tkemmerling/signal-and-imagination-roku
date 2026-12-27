@@ -192,6 +192,7 @@ sub Main()
     Reload()
     Verify(48, preservedWatch and m.storageRecords.votes.status = "Unavailable" and SaveClip() and not SaveRating("-"))
     TestRatingNotices()
+    TestCapacityWarnings()
     print "complete"
 end sub
 
@@ -304,6 +305,113 @@ sub TestRatingNotices()
     privateDataAbsent = Instr(1,message,id) = 0 and Instr(1,message,m.active.title) = 0
     suppressed = m.storageQueue.Count() = 0 and not m.nodes.storageBanner.visible
     Verify(72, message = rejected and m.voteStore.writes = 2 and suppressed and privateDataAbsent)
+end sub
+
+function WarningOrder(expected as Object) as Boolean
+    if m.storageQueue.Count() <> expected.Count() then return false
+    for i = 0 to expected.Count() - 1
+        if m.storageQueue[i] <> expected[i] then return false
+    end for
+    return true
+end function
+
+sub TestCapacityWarnings()
+    capacity = "There is not enough storage to save this rating."
+    RatingScreen()
+    m.space = 0
+    Verify(73, PressVote() = capacity and m.voteStore.writes = 0 and m.voteStore.flushes = 0)
+    Verify(74, WarningOrder(["REG111"]) and not m.storageSeen.DoesExist("REG108"))
+    RatingScreen()
+    m.space = 1
+    Verify(75, PressVote() = capacity and WarningOrder(["REG110"]) and m.voteStore.writes = 0)
+    RatingScreen()
+    m.space = 1024
+    Verify(76, PressVote() = capacity and WarningOrder(["REG110"]) and m.voteStore.writes = 0)
+    m.space = 1025
+    Verify(77, PressVote() = "" and m.voteStore.flushes = 1 and m.ratings.Count() = 1)
+    ' A new vote must not displace the existing favorite.
+    id = String(24,"b")
+    prior = FormatJson(["+" + id])
+    RatingScreen(prior)
+    m.space = 0
+    byKey = {}
+    byKey[id] = {key:"clip"}
+    blocked = PressVote() = capacity and not m.favoritesDirty and m.voteStore.votes = prior
+    favorites = LikedVideos(m.ratings,byKey)
+    Verify(78, blocked and FormatJson(m.ratings) = prior and favorites.Count() = 1 and favorites[0].key = "clip")
+
+    Fresh()
+    m.space = 0
+    Verify(79, not MarkMovieWatched("Clip") and m.playbackStore.writes = 0 and m.watchedMovies.Count() = 0)
+    Verify(80, WarningOrder(["REG111"]) and not m.storageSeen.DoesExist("REG107"))
+    Fresh()
+    m.space = 1024
+    Verify(81, not MarkMovieWatched("Clip") and WarningOrder(["REG110"]) and m.playbackStore.writes = 0)
+    ' Completing a different title grows history. Completing Clip removes its resume entry.
+    Fresh()
+    saved = SaveClip()
+    prior = m.playbackStore.recent
+    m.space = 0
+    blocked = not MarkMovieWatched("Other") and m.playbackStore.writes = 1 and m.watchedMovies.Count() = 0
+    Verify(82, saved and blocked and FindPlaybackPosition("Clip") = 30 and m.playbackStore.recent = prior)
+    saved = MarkMovieWatched("Clip") and m.watchedMovies.DoesExist("Clip") and FindPlaybackPosition("Clip") = 0
+    Verify(83, saved and m.playbackStore.recent = "[]" and m.playbackStore.flushes = 2)
+    Fresh()
+    m.playbackStore.failWrite = true
+    Verify(84, not MarkMovieWatched("Clip") and WarningOrder(["REG107"]) and m.playbackStore.writes = 1)
+
+    Fresh()
+    m.space = 0
+    Verify(85, not SaveClip() and WarningOrder(["REG111","REG106"]) and m.playbackStore.writes = 0)
+    Fresh()
+    m.space = 1024
+    Verify(86, not SaveClip() and m.storageSeen.REG106 and m.playbackStore.writes = 0)
+    Verify(87, WarningOrder(["REG110","REG106"]))
+    NextStorageWarning()
+    Verify(88, not m.nodes.storageBanner.visible and WarningOrder(["REG110","REG106"]))
+    Verify(89, not SaveClip() and not SaveClip() and WarningOrder(["REG110","REG106"]))
+    m.space = 4097
+    Verify(90, SaveClip() and FindPlaybackPosition("Clip") = 30 and m.playbackStore.writes = 1)
+
+    RatingScreen()
+    m.voteStore.failWrite = true
+    Verify(91, PressVote() = "Your rating could not be saved. Reopen the channel." and WarningOrder(["REG108"]))
+    ' Drain the capacity notice before a real failure to catch premature deduplication.
+    RatingScreen()
+    m.space = 0
+    blocked = PressVote() = capacity and not m.storageSeen.DoesExist("REG108")
+    NextStorageWarning()
+    m.space = 8192
+    m.voteStore.failWrite = true
+    Verify(92, blocked and not SaveRating("+") and m.voteStore.writes = 1 and WarningOrder(["REG108"]))
+    Fresh()
+    m.player.visible = false
+    m.space = 1024
+    blocked = not MarkMovieWatched("Clip") and not m.storageSeen.DoesExist("REG107")
+    NextStorageWarning()
+    m.space = 8192
+    m.playbackStore.failWrite = true
+    Verify(93, blocked and not MarkMovieWatched("Clip") and m.playbackStore.writes = 1 and WarningOrder(["REG107"]))
+    RatingScreen()
+    m.voteStore.fault = "stale"
+    Verify(94, not SaveRating("+") and WarningOrder(["REG109"]) and m.storageRecords.votes.status = "Unverified")
+    RatingScreen()
+    m.space = -1
+    m.voteStore.fault = "corrupt"
+    Verify(95, not SaveRating("+") and m.voteStore.flushes = 1 and m.voteStore.reads > 0 and WarningOrder(["REG109"]))
+
+    Fresh()
+    m.space = 0
+    safe = not SaveClip()
+    m.player.visible = false
+    for each code in ["REG111","REG106"]
+        NextStorageWarning()
+        message = m.nodes.storageText.text
+        safe = safe and m.nodes.storageBanner.visible and message = StorageMessage(code)
+        safe = safe and Instr(1,message,m.selectedMovie.key) = 0 and Instr(1,message,m.selectedMovie.title) = 0
+    end for
+    NextStorageWarning()
+    Verify(96, safe and m.storageQueue.Count() = 0 and not m.nodes.storageBanner.visible)
 end sub
 
 sub Verify(number as Integer, passed as Boolean)

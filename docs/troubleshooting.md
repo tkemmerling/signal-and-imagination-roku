@@ -159,4 +159,9 @@ These messages apply to development builds after v0.17.0. A warning may appear a
 | REG111 | Storage is full. Some changes cannot be saved. | Stop operations that add history or ratings. |
 | REG112 | Existing settings were found without PIN information. Setup is paused. | Leave the installation and developer keys unchanged. Do not choose a new PIN. |
 
+When storage is full or has [1,024 bytes or less available](architecture.md#storage-capacity), the channel blocks changes that would increase the total length of the saved records. A smaller replacement can still succeed. Reopening the channel alone does not free registry space.
+
+- For a blocked rating or watched update, check the detail message and REG110 or REG111. The capacity check does not trigger REG108 or REG107. Those warnings remain available if a later save fails for another reason.
+- For blocked playback progress, REG106 follows the capacity warning after playback closes. Check the previous resume point. Each warning appears at most once per session.
+
 Do not uninstall the channel, reset the registry or perform a factory reset to clear a warning.
