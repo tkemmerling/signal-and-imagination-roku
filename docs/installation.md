@@ -6,7 +6,7 @@ Choose the instructions that match your source. Both paths end with offline test
 
 | Your source | Next step |
 | --- | --- |
-| v0.18.0 candidate, v0.17.0, v0.16.0 or latest `main` checkout | [Preview guided setup](#guided-setup) |
+| v0.18.0, v0.17.0, v0.16.0 or latest `main` checkout | [Preview guided setup](#guided-setup) |
 | v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
 | No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
 
@@ -25,11 +25,11 @@ You need an internet connection to download dependencies. Offline checks require
 
 ## Choose how to obtain the source
 
-If you already have the v0.18.0 candidate or v0.17.0 source, open its project root and continue to [guided setup](#guided-setup). The tagged download and clone commands below reproduce v0.17.0, which predates the [registry safeguards](registry-recovery.md). Use a fresh directory for each checkout.
+If you already have the v0.18.0 source, open its project root and continue to [guided setup](#guided-setup). The tagged ZIP and clone commands below reproduce v0.18.0, the first preview with [registry safeguards](registry-recovery.md). Use a fresh directory for each checkout.
 
 ### Option A. Download the ZIP
 
-1. Download the [v0.17.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip) for guided setup. Other versions are available below.
+1. Download the [v0.18.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.18.0.zip) for guided setup. Other versions are available below.
 2. In File Explorer, right-click the ZIP and select **Extract All**.
 3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
@@ -45,22 +45,23 @@ Test-Path .\scripts\check.ps1
 | Other downloads | Setup path |
 | --- | --- |
 | [Development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) | [Guided setup](#guided-setup) for the latest changes |
-| [v0.16.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) | [Guided setup](#guided-setup) for the previous preview |
+| [v0.17.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip) | [Guided setup](#guided-setup) for the previous preview |
+| [v0.16.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) | [Guided setup](#guided-setup) for this earlier preview |
 | [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) | [Manual setup](#manual-setup) for the original preview |
 
-### Option B. Clone the v0.17.0 preview
+### Option B. Clone the v0.18.0 preview
 
 **Recommended for developers who want a reproducible checkout.** Run these commands from the parent directory where you want to keep the project.
 
 ```powershell
-git clone --branch v0.17.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
+git clone --branch v0.18.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
 Set-Location signal-and-imagination-roku
 git describe --tags --exact-match
 ```
 
-The last command should print `v0.17.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
+The last command should print `v0.18.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
 
-Continue to [guided setup](#guided-setup). For an earlier release, substitute its tag in the clone command and verify that tag in a fresh directory. Use guided setup for `v0.16.0` and [manual setup](#manual-setup) for `v0.15.0`.
+Continue to [guided setup](#guided-setup). For an earlier release, substitute its tag in the clone command and verify that tag in a fresh directory. Use guided setup for `v0.17.0` and `v0.16.0` and [manual setup](#manual-setup) for `v0.15.0`.
 
 ### Option C. Clone the development version
 

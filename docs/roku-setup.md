@@ -16,7 +16,7 @@ Complete the [package check](installation.md#check-the-package) and [service ver
 
 ### Protect existing viewing settings
 
-A matching upload checksum verifies the package transfer. Check compatibility and access to saved settings separately. The v0.18.0 candidate guards against unreadable records and unsuccessful saves. It cannot recover erased data or guarantee preservation across installations.
+A matching upload checksum verifies the package transfer. Check compatibility and access to saved settings separately. The v0.18.0 preview guards against unreadable records and unsuccessful saves. It cannot recover erased data or guarantee preservation across installations.
 
 Read [Saved settings and recovery](registry-recovery.md) before considering an upgrade.
 

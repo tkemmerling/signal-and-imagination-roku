@@ -24,7 +24,7 @@ The channel rebuilds Favorites from positive votes and available catalog entries
 
 ## When saved settings cannot be read
 
-The v0.18.0 candidate is the first preview to include these safeguards. The published v0.17.0 preview predates them.
+v0.18.0 is the first published preview to include these safeguards. Earlier previews lack these checks.
 
 After unlock, the app checks resume positions, watched history and ratings independently. If anything looks missing, check the title and version before playing or voting again. If the discrepancy persists, stop and [report the symptom](#reporting-a-problem-safely).
 

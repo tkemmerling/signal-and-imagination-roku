@@ -6,13 +6,14 @@
 
 | Preview | Delivered |
 | --- | --- |
+| [v0.18.0](CHANGELOG.md#v0180-developer-preview) | Verified registry writes, storage warnings and [recovery guidance](docs/registry-recovery.md) |
 | [v0.17.0](CHANGELOG.md#v0170-developer-preview) | Diagnostic privacy, playback recovery and expanded automated tests |
 | [v0.16.0](CHANGELOG.md#v0160-developer-preview) | Guided Windows setup and local configuration checks |
 | [v0.15.0](CHANGELOG.md#v0150-developer-preview) | Initial open-source developer preview |
 
 ## Proposed milestones
 
-The [registry investigation](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16) is complete. The [v0.18.0 candidate](CHANGELOG.md#v0180-developer-preview) adds verified saves and storage warnings. [Recovery limits](docs/registry-recovery.md#recovery-limits) still apply. Independent hardware validation is next.
+The [registry investigation](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16) is complete. [Recovery limits](docs/registry-recovery.md#recovery-limits) still apply. Independent hardware validation is next.
 
 | Target | Goal | How to check it |
 | --- | --- | --- |

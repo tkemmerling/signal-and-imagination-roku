@@ -142,7 +142,7 @@ If a network or channel check fails without a code, verify package inputs, API a
 
 ### Saved settings diagnostics
 
-These messages first appear in the v0.18.0 preview candidate. A warning may appear after playback closes. If saved data is unexpectedly missing, follow the [recovery guide](registry-recovery.md) before trying playback or changing a rating.
+These messages first appear in the v0.18.0 preview. A warning may appear after playback closes. If saved data is unexpectedly missing, follow the [recovery guide](registry-recovery.md) before trying playback or changing a rating.
 
 | Code | Displayed message | Recommended action |
 | --- | --- | --- |

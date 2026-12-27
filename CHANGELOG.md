@@ -2,7 +2,7 @@
 
 ## v0.18.0 developer preview
 
-Unreleased source-only candidate. The published v0.17.0 preview predates these safeguards.
+[Published December 27, 2026](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.18.0) as a source-only prerelease.
 
 ### Saved settings and recovery
 
@@ -18,7 +18,7 @@ Unreleased source-only candidate. The published v0.17.0 preview predates these s
 ### Validation limits
 
 - Private builds completed [twelve registry validation scenarios](docs/hardware-validation.md#registry-safeguards-and-physical-validation) on one Roku TV, including eight persistence checks and four controlled fault simulations.
-- Eight additional simulated scenarios verified capacity warnings and save failures. Fresh installation, live streaming and upgrade safety remain unverified for this candidate.
+- Eight additional simulated scenarios verified capacity warnings and save failures. Fresh installation, live streaming and upgrade safety remain unverified for this published preview.
 - Registry backup, import and migration remain unsupported.
 
 ## v0.17.0 developer preview
