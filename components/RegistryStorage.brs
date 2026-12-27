@@ -116,7 +116,7 @@ end function
 
 ' Compare serialized size only as a growth heuristic. Flush and read-back
 ' remain mandatory even when free space is unknown or the data shrinks.
-function SaveHistory(section as Dynamic, changes as Object, failure as String) as Boolean
+function SaveHistory(section as Dynamic, changes as Object, failure as String, attempt = invalid as Dynamic) as Boolean
     if section = invalid or m.flushUncertain then return false
     growth = 0
     encoded = {}
@@ -144,6 +144,7 @@ function SaveHistory(section as Dynamic, changes as Object, failure as String) a
             StorageWarning("REG110")
         end if
         if space <= 1024 and growth > 0
+            if attempt <> invalid then attempt.capacityBlocked = true
             StorageWarning(failure)
             return false
         end if

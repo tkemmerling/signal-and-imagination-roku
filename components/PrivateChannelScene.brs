@@ -422,7 +422,8 @@ function OnKeyEvent(key as String, pressed as Boolean) as Boolean
         end if
         return true
     end if
-    Notify("")
+    ' A rating press manages its own notice, including held OK events.
+    if key <> "OK" or not m.ui.details.visible or m.detailAction = 0 then Notify("")
     if not m.loaded
         if key = "OK" then SetTitleSearch("")
         return key <> "back"

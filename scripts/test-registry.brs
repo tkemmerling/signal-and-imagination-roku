@@ -191,7 +191,119 @@ sub Main()
     m.voteStore = invalid
     Reload()
     Verify(48, preservedWatch and m.storageRecords.votes.status = "Unavailable" and SaveClip() and not SaveRating("-"))
+    TestRatingNotices()
     print "complete"
+end sub
+
+sub RatingScreen(raw = "" as String)
+    Fresh()
+    if raw <> "" then m.voteStore.votes = raw
+    m.voteStore.target = "votes"
+    Reload()
+    m.player.visible = false
+    m.device = {}
+    m.pinGate = {unlocked:true}
+    m.loaded = true
+    m.turnDirection = 0
+    m.starPending = false
+    m.detailAction = 1
+    m.ratingHeld = false
+    m.ratingNotice = invalid
+    m.ui = {details:{visible:true},about:{visible:false},settings:{visible:false},
+        status:{text:""},notice:{visible:false},file:{text:"version"},ratings:{},voteHint:{},
+        playButton:{width:196},watched:{},likeIcon:{uri:""},dislikeIcon:{uri:""}}
+end sub
+
+function PressVote() as String
+    handled = OnKeyEvent("OK",true)
+    released = OnKeyEvent("OK",false)
+    if not handled or m.ratingHeld or m.ui.notice.visible <> (m.ui.status.text <> "") then return "Unexpected UI"
+    return m.ui.status.text
+end function
+
+sub TestRatingNotices()
+    id = String(24,"a")
+    liked = FormatJson(["+" + id])
+    disliked = FormatJson(["-" + id])
+    paused = "Ratings could not be read. Rating changes are paused."
+    rejected = "Your rating could not be saved. Reopen the channel."
+    uncertain = "Rating changes could not be verified. Reopen the channel."
+    capacity = "There is not enough storage to save this rating."
+
+    RatingScreen()
+    m.voteStore = invalid
+    Reload()
+    Verify(49, PressVote() = "Storage is unavailable. Reopen the channel." and m.storageSeen.REG101)
+    RatingScreen("false")
+    Verify(50, PressVote() = paused and m.voteStore.writes = 0 and m.storageSeen.REG104)
+    RatingScreen("{}")
+    Verify(51, PressVote() = "Saved ratings use an unsupported format. Changes are paused." and m.storageSeen.REG105)
+    RatingScreen()
+    m.voteStore.failWrite = true
+    Verify(52, PressVote() = rejected and m.storageSeen.REG108 and m.voteStore.flushes = 0)
+    RatingScreen()
+    m.voteStore.failFlush = true
+    blocked = "Saving is paused. Reopen the channel."
+    Verify(53, PressVote() = blocked and PressVote() = blocked and m.voteStore.writes = 1 and m.flushUncertain)
+    n = 54
+    for each fault in ["stale","missing","corrupt"]
+        RatingScreen()
+        m.voteStore.fault = fault
+        Verify(n, PressVote() = uncertain and m.storageSeen.REG109 and m.ratings.Count() = 0)
+        n += 1
+    end for
+    RatingScreen()
+    m.voteStore.votes = liked
+    Verify(57, PressVote() = uncertain and m.voteStore.writes = 0)
+    RatingScreen()
+    m.space = 0
+    Verify(58, PressVote() = capacity and m.voteStore.writes = 0 and m.storageSeen.REG111)
+    m.space = 1024
+    Verify(59, PressVote() = capacity and m.voteStore.writes = 0 and m.storageSeen.REG110)
+    m.space = 4096
+    Verify(60, PressVote() = "" and m.voteStore.votes = liked and m.storageSeen.REG110)
+    m.space = 0
+    Verify(61, PressVote() = "" and m.voteStore.votes = "[]")
+    m.space = -1
+    m.voteStore.failWrite = true
+    Verify(62, PressVote() = rejected and m.storageSeen.REG111)
+    m.ratingIds.AddReplace("Clip","")
+    Verify(63, PressVote() = "Your rating could not be saved." and m.voteStore.writes = 3)
+
+    RatingScreen()
+    m.voteStore.failWrite = true
+    prior = PressVote()
+    m.voteStore.failWrite = false
+    Verify(64, prior = rejected and PressVote() = "" and m.favoritesDirty)
+    Notify("Other notice")
+    Verify(65, PressVote() = "Other notice" and m.voteStore.votes = "[]")
+    RatingScreen(disliked)
+    m.voteStore.fault = "stale"
+    Verify(66, PressVote() = uncertain and m.ui.dislikeIcon.uri = "pkg:/images/thumb-down-rated.png" and m.detailAction = 1)
+    RatingScreen(liked)
+    m.detailAction = 2
+    m.voteStore.fault = "missing"
+    Verify(67, PressVote() = uncertain and m.ui.likeIcon.uri = "pkg:/images/thumb-up-rated.png" and m.detailAction = 2)
+    RatingScreen(liked)
+    m.voteStore.fault = "corrupt"
+    prior = PressVote()
+    byKey = {}
+    byKey[id] = m.active
+    favorites = LikedVideos(m.ratings,byKey)
+    Verify(68, prior = uncertain and not m.favoritesDirty and favorites.Count() = 1 and favorites[0].key = "Clip")
+    Verify(69, PressVote() = uncertain and m.voteStore.writes = 1 and m.voteStore.flushes = 1)
+    RatingScreen("false")
+    Verify(70, PressVote() = paused and SaveClip() and FindPlaybackPosition("Clip") = 30)
+    RatingScreen()
+    m.voteStore.failWrite = true
+    handled = OnKeyEvent("OK",true) and OnKeyEvent("OK",true)
+    Verify(71, handled and m.voteStore.writes = 1 and m.ui.status.text = rejected)
+    released = OnKeyEvent("OK",false)
+    NextStorageWarning()
+    message = PressVote()
+    privateDataAbsent = Instr(1,message,id) = 0 and Instr(1,message,m.active.title) = 0
+    suppressed = m.storageQueue.Count() = 0 and not m.nodes.storageBanner.visible
+    Verify(72, message = rejected and m.voteStore.writes = 2 and suppressed and privateDataAbsent)
 end sub
 
 sub Verify(number as Integer, passed as Boolean)
