@@ -52,9 +52,9 @@ The counter validation regression arose during development after v0.16.0. [PR #2
 - First completion of a previously unwatched file, other Roku models and other firmware versions remain untested in this run.
 - For additional device reports, follow the [authorized device checklist](release-checks.md#authorized-device-review) and the reporting criteria in [#18](https://github.com/tkemmerling/signal-and-imagination-roku/issues/18).
 
-## Registry safeguards awaiting physical validation
+## Registry safeguards and physical validation
 
-The development safeguards added after v0.17.0 passed offline simulations. The checklist below distinguishes persistence checks from simulated faults. The earlier private tests above predate these safeguards.
+Private development builds with safeguards added after v0.17.0 passed all twelve checks on one Roku TV. The first eight used the device registry. The last four used simulated faults. These results do not cover the published v0.17.0 preview, other devices or other firmware versions.
 
 Use a dedicated test Roku, an isolated registry namespace, disposable settings and synthetic media. Record the starting values privately. Use controlled fault injection for damaged records, missing PIN information, capacity limits and failed saves. Never fill the real registry or damage existing user records to reproduce a failure.
 
@@ -73,6 +73,21 @@ Use a dedicated test Roku, an isolated registry namespace, disposable settings a
 | HW-REG-11 | Simulated capacity warnings appear after playback without duplicate notices. |
 | HW-REG-12 | A simulated verification failure leaves the last verified values visible and blocks affected writes. |
 
+### Persistence on Lab D
+
+Lab D used synthetic media and an isolated registry on the test TV. Six screens matched the pre-upgrade reference after each of three events. All 18 comparisons passed with at most four differing pixels per screen, below the 200-pixel threshold. These checks demonstrate that the app retained access to existing records. They do not demonstrate recovery of deleted records.
+
+| Check | Observation |
+| --- | --- |
+| HW-REG-01 | The existing disposable PIN unlocked Lab D after the upgrade from Lab C.3. |
+| HW-REG-02 | Orbit Long offered 0:41 and Orbit Short offered 0:18. |
+| HW-REG-03 | Control and Beacon kept their watched indicators. |
+| HW-REG-04 | Long kept its Dislike and Short kept its Like. |
+| HW-REG-05 | Liking Solstice placed it ahead of Orbit in Favorites. Removing the Like restored the original selection. |
+| HW-REG-06 | Clearing Long's Dislike left Short's rating and resume position unchanged. Restoring the Dislike reproduced Long's original details. |
+| HW-REG-07 | After closing and reopening the app, the same PIN worked and all six views matched the baseline. |
+| HW-REG-08 | After a system restart confirmed by the TV's uptime, the same PIN worked and all six views still matched. |
+
 ### Private fault simulations on one Roku TV
 
 A private development build ran four scenarios with synthetic in-memory history and ratings. Each launch recreated the test data. These observations cover the screen and player behavior of that build only. They do not establish real registry recovery, persistence across restarts or behavior of a published release.
@@ -90,6 +105,21 @@ On the same TV, a private build with simulated storage repeated HW-REG-09 and HW
 
 A 1.8-second OK hold left Like selected with focus retained. At zero simulated bytes free, a new Like failed and removing an existing Like succeeded. Navigation cleared the old error before the successful removal. Exact write counts, clearing an error on success alone and preserving unrelated notices were verified offline.
 
-**Capacity follow-up pending.** Lab D.2 displayed REG111 followed by REG108 for the blocked Like. On a corrected build, verify that blocked ratings and growing watched updates show their capacity warning without REG108 or REG107. Check that blocked progress still produces REG106 after playback and that injected write failures still produce their respective warnings.
+### Capacity and save failures on Lab D.3
+
+Lab D.2 displayed REG111 followed by REG108 even though the capacity check blocked the Like before a write. Lab D.3 passed all eight follow-up scenarios on the same TV. Each launch started with fresh synthetic records in memory. The tests did not fill or damage the device registry.
+
+| Simulated condition | Observation |
+| --- | --- |
+| New Like with zero bytes free | REG111 appeared with an insufficient storage message and no REG108. Repeating the attempt produced no duplicate banner. |
+| New Like with 1,024 bytes free | REG110 appeared without REG108. The rating stayed unchanged. |
+| Solstice finished with zero bytes free | After playback closed, REG111 preceded REG106. The details reported an unsaved watched status. No REG107, watched badge or resume point appeared. |
+| Back during Solstice with 1,024 bytes free | After playback closed, REG110 preceded REG106. No new resume point appeared. |
+| Rejected rating write | REG108 appeared and the Like stayed unset. |
+| Rejected completion write | REG107 appeared. Solstice retained its 0:51 checkpoint without a watched badge. |
+| Stale rating read-back | REG109 advised reopening the app. Orbit Long retained its Dislike and 0:41 resume position. |
+| Removing a Like with zero bytes free | REG111 appeared, but removal succeeded. Reopening Orbit Short's details showed no Like and the original 0:18 resume position. |
+
+Offline tests also confirmed that a capacity warning does not suppress a later write failure in the same session.
 
 Record physical observations separately from injected failures. Follow the [reporting guidance](registry-recovery.md#reporting-a-problem-safely) and keep synthetic test results separate from evidence of real device recovery.
