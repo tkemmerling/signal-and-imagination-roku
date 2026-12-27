@@ -8,12 +8,14 @@
 - Added verification of registry writes before updating application state.
 - Added storage capacity warnings and safeguards against overwriting unreadable records.
 - Prevented initial PIN setup when existing viewing records are detected without PIN information.
-- Added 48 offline registry and recovery tests.
+- Expanded offline registry and recovery coverage to 96 tests.
+- Improved rating failure messages for unreadable records and failed verification.
+- Prevented misleading retry warnings when storage capacity blocks an update.
 - Documented [recovery limits and safe upgrade procedures](docs/registry-recovery.md).
 
 ### Validation limits
 
-- [Physical validation of the new registry safeguards](docs/hardware-validation.md#registry-safeguards-awaiting-physical-validation) remains pending.
+- Completed [twelve registry validation scenarios](docs/hardware-validation.md#registry-safeguards-and-physical-validation) on one Roku TV, including eight persistence checks and four controlled fault simulations.
 - Registry backup, import and migration remain unsupported.
 
 ## v0.17.0 developer preview
