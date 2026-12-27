@@ -145,7 +145,8 @@ function SaveHistory(section as Dynamic, changes as Object, failure as String, a
         end if
         if space <= 1024 and growth > 0
             if attempt <> invalid then attempt.capacityBlocked = true
-            StorageWarning(failure)
+            ' Only progress lacks separate feedback when capacity blocks a save.
+            if failure = "REG106" then StorageWarning(failure)
             return false
         end if
     end if
