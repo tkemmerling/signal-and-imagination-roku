@@ -16,7 +16,7 @@ Already have the v0.18.0 source? Open the folder containing `manifest` and [prev
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** The published v0.18.0 preview has not been verified on physical hardware. The [one-TV results](docs/hardware-validation.md) cover private test builds. Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** Private builds demonstrated live streaming, artwork rendering and playback recovery on one Roku TV. Resume positions and ratings survived an app relaunch and a TV restart. The published v0.18.0 preview remains unverified as an unmodified installation. See the [hardware results and limitations](docs/hardware-validation.md). Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
