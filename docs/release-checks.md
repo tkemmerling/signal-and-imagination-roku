@@ -15,6 +15,12 @@ Use a clean clone of the candidate revision. Record the Git revision, manifest v
 
 Record the scope of testing in the change log. If no physical test device is available, identify installation, playback and registry preservation as unverified. Confirm that installation guidance recommends a fresh device slot. Publish source only and exclude configured packages, test builds and local reports.
 
+## Fresh installation evidence
+
+For [issue #13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13), use the [independent testing guide](independent-testing.md) and [hardware test report](hardware-test-report.md). Verify an empty developer slot before upload. Stop if any package is present, including a matching filename. A skipped upload or replacement cannot count as a fresh install.
+
+Record the release tag, revision, manifest version, model and OS build. Report installation and checksum, startup and PIN protection, and navigation after relaunch separately. Keep upgrade evidence separate.
+
 ## Authorized device review
 
 Use a demonstration library and an authorized development device. Follow [Roku setup](roku-setup.md). Stop if the developer slot contains another app. Preserve existing registry data and use disposable test titles for changes to history or ratings.
