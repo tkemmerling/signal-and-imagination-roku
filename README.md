@@ -157,6 +157,12 @@ Before a release, follow the [release checklist](docs/release-checks.md). TV ren
 
 On the carousel, Back clears the letter filter first, then exits search if active. With neither active it can exit the channel. The alphabet uses the displayed title. Search matches words or parts of words in the filename without its extension, ignoring case and accents. A TMDB title can differ from the searchable filename.
 
+## Help validate the developer preview
+
+Private builds demonstrated live streaming, playback recovery, ratings and saved-state persistence on one development TV. Fresh installation of the unmodified public release remains unverified.
+
+If you have an authorized test Roku with an empty developer slot, follow the [independent testing guide](docs/independent-testing.md) and submit a [hardware test report](docs/hardware-test-report.md) on [issue #13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13). Leave existing installations and valuable device settings untouched.
+
 ## Issues and feature requests
 
 Search [existing issues](https://github.com/tkemmerling/signal-and-imagination-roku/issues) before opening a new one. Include the build or commit, steps to reproduce a problem and the result you expected. For a feature, describe what you want to accomplish and how you would verify it.

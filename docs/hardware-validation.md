@@ -6,6 +6,12 @@
 
 Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
 
+## Independent fresh installation
+
+[Issue #13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13) remains open. The Lab E installation replaced an existing package. Its checksum and startup results cannot establish a fresh installation of the public release.
+
+Use the [independent testing guide](independent-testing.md) and [report template](hardware-test-report.md) to document an empty slot, the exact release, the transfer and checksum, first-time PIN setup, and navigation after relaunch.
+
 ## Live streaming on Lab E
 
 On December 27 and 28, 2026 (UTC), we tested Lab E (0.18.154) on one Roku TV (C134X, Roku OS 16.0.4 build 853). This private build used v0.18.0 source at `40ba751` with a modified manifest and separate registry sections. It replaced Lab D.3 in the developer slot. The installed checksum matched. The operator confirmed the setup prompt on the TV after the installer could not verify it from the console. This run did not test an empty slot or migration of earlier data.
