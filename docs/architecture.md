@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) / Architecture
 
-## Developer tools in the v0.19.0 candidate
+## Developer tools in v0.19.0
 
 The [Windows installer](installation.md#set-up-the-tools) validates dependency versions and hashes before pip runs. The [offline artwork preview](../scripts/carousel.md#offline-preparation) checks local artwork and prepares an index without contacting AWS. Both run on the developer PC. The Roku playback and registry code remains unchanged from v0.18.0.
 

@@ -6,14 +6,11 @@
 
 | Preview | Delivered |
 | --- | --- |
+| [v0.19.0](CHANGELOG.md#v0190-developer-preview) | Offline previews for owned artwork, hash-verified Python installation and [hardware testing guidance](docs/independent-testing.md) |
 | [v0.18.0](CHANGELOG.md#v0180-developer-preview) | Verified registry writes, storage warnings and [recovery guidance](docs/registry-recovery.md) |
 | [v0.17.0](CHANGELOG.md#v0170-developer-preview) | Diagnostic privacy, playback recovery and expanded automated tests |
 | [v0.16.0](CHANGELOG.md#v0160-developer-preview) | Guided Windows setup and local configuration checks |
 | [v0.15.0](CHANGELOG.md#v0150-developer-preview) | Initial open-source developer preview |
-
-## v0.19.0 Developer Preview candidate
-
-The [candidate](CHANGELOG.md#v0190-developer-preview-candidate) adds offline previews for owned artwork, hash-verified Python installation and [hardware test evidence](docs/hardware-validation.md) from one development TV. The independent hardware milestone moves to v0.20.0.
 
 ## Proposed milestones
 

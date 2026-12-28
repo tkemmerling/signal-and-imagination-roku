@@ -94,9 +94,9 @@ Use the [private vulnerability reporting form](https://github.com/tkemmerling/si
 
 When updating dependencies, review the Python constraints in [tools/requirements.txt](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). Refresh the lockfile with `npm.cmd install --prefix tools --package-lock-only --ignore-scripts` after editing the npm manifest. For every dependency update, [install the tools](docs/installation.md#set-up-the-tools) in a clean checkout, run the [offline checks](README.md#local-checks) and require both CI checks, including the dependency audits, to pass.
 
-### Reviewing Python wheels on main
+### Reviewing Python wheels
 
-The v0.19.0 candidate uses this workflow for guided setup, manual installation and CI. When reproducing a published preview through v0.18.0, use its own installation guide.
+v0.19.0 and `main` use this workflow for guided setup, manual installation and CI. When reproducing a published preview through v0.18.0, use its own installation guide.
 
 1. Review the direct ranges and the full dependency graph for Windows x64 CPython 3.12, including transitive dependencies. Keep one exact pin per package in `tools/requirements.txt`. The installer uses the reviewed complete list with automatic dependency resolution disabled.
 2. Review each selected wheel's compatibility, origin, release status, filename, byte count and SHA-256. Verify the downloaded bytes independently. Keep wheels and package-manager logs out of Git. Update [wheel metadata](tools/wheel-manifest.json) and the [hashed list](tools/requirements-hashed.txt) together. Use canonical names, exact numeric versions and one lowercase SHA-256 per line.

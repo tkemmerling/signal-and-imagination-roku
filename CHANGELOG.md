@@ -1,8 +1,8 @@
 # Change log
 
-## v0.19.0 Developer Preview candidate
+## v0.19.0 Developer Preview
 
-Unreleased. Planned as a source-only prerelease. The latest published preview is [v0.18.0](#v0180-developer-preview).
+[Published December 28, 2026](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.19.0) as a source-only prerelease.
 
 ### Artwork and metadata
 
