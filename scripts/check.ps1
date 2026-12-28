@@ -6,6 +6,9 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Write-Output 'Signal and Imagination | Offline verification'
     Write-Output 'Tests use simulated cloud services and device state.'
+    python -I -B -S scripts/check-workspace.py
+    python -I -B -S scripts/test-workspace.py
+    Write-Output '[PASS] Portable workspace checks and offline workspace tests'
     foreach ($file in Get-ChildItem scripts/*.ps1) {
         $errors = $null
         [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
