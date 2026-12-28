@@ -16,7 +16,7 @@ When redistributing covered files, follow [section 4 of Apache 2.0](https://www.
 
 ## Separately installed software
 
-The following versions describe a Windows test installation for build 0.15.0. Builds 0.16.0 through 0.18.0 and the 0.19.0 candidate retain the same Python constraints and npm lockfile. The candidate adds [wheel metadata and SHA-256 hashes](tools/wheel-manifest.json) for installation on Windows x64 with CPython 3.12. See [Python constraints](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). The project distributes references and integration code. It does not vendor the installed libraries, tools or runtimes.
+The following versions describe a Windows test installation for build 0.15.0. Builds 0.16.0 through 0.19.0 retain the same Python constraints and npm lockfile. Build 0.19.0 adds [wheel metadata and SHA-256 hashes](tools/wheel-manifest.json) for installation on Windows x64 with CPython 3.12. See [Python constraints](tools/requirements.txt) and the [npm lockfile](tools/package-lock.json). The project distributes references and integration code. It does not vendor the installed libraries, tools or runtimes.
 
 | Component | Reviewed version | Declared license and use |
 | --- | --- | --- |

@@ -6,8 +6,8 @@ Choose the instructions that match your source. Both paths end with offline test
 
 | Your source | Next step |
 | --- | --- |
-| v0.19.0 candidate checkout | [Preview guided setup](#guided-setup) directly from this checkout. The v0.18.0 download below uses the earlier installer. |
-| v0.18.0, v0.17.0, v0.16.0 or latest `main` checkout | [Preview guided setup](#guided-setup) |
+| v0.19.0 or `main` | [Preview guided setup](#guided-setup) with Python wheel verification. |
+| v0.18.0, v0.17.0 or v0.16.0 | [Preview guided setup](#guided-setup) with the earlier installer. |
 | v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
 | No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
 
@@ -17,7 +17,7 @@ Choose the instructions that match your source. Both paths end with offline test
 | --- | --- | --- |
 | Windows | Current supported version | Local development environment |
 | PowerShell | 7 | Project scripts |
-| Python | 3.12 (CPython x64 for the v0.19.0 candidate and `main`) | API and supporting tools |
+| Python | 3.12 (CPython x64 for v0.19.0 and `main`) | API and supporting tools |
 | Node.js | 22 | BrightScript tests and artwork tools |
 | npm | Included with Node.js | JavaScript dependencies |
 | Git | Optional for ZIP users | Cloning and contributing |
@@ -26,11 +26,13 @@ You need an internet connection to download dependencies. Offline checks require
 
 ## Choose how to obtain the source
 
-If you already have the v0.18.0 source, open its project root and continue to [guided setup](#guided-setup). The tagged ZIP and clone commands below reproduce v0.18.0, the first preview with [registry safeguards](registry-recovery.md). Use a fresh directory for each checkout.
+If you already have the v0.19.0 source, open its project root and continue to [guided setup](#guided-setup). The ZIP and clone commands below reproduce the [published v0.19.0 preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.19.0). Use a fresh directory for each checkout.
+
+The tagged README still uses prepublication wording. If you have already extracted v0.19.0, keep that folder. The [registry safeguards](registry-recovery.md) introduced in v0.18.0 still apply.
 
 ### Option A. Download the ZIP
 
-1. Download the [v0.18.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.18.0.zip) for guided setup. Other versions are available below.
+1. Download the [v0.19.0 source ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.19.0.zip) for guided setup. Other versions are available below.
 2. In File Explorer, right-click the ZIP and select **Extract All**.
 3. Open PowerShell 7 in the extracted folder containing `manifest`, `scripts` and `source`. This is the project root.
 
@@ -46,23 +48,24 @@ Test-Path .\scripts\check.ps1
 | Other downloads | Setup path |
 | --- | --- |
 | [Development ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/heads/main.zip) | [Guided setup](#guided-setup) for the latest changes |
-| [v0.17.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip) | [Guided setup](#guided-setup) for the previous preview |
+| [v0.18.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.18.0.zip) | [Guided setup](#guided-setup) for the previous preview |
+| [v0.17.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.17.0.zip) | [Guided setup](#guided-setup) for this earlier preview |
 | [v0.16.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.16.0.zip) | [Guided setup](#guided-setup) for this earlier preview |
 | [v0.15.0 ZIP](https://github.com/tkemmerling/signal-and-imagination-roku/archive/refs/tags/v0.15.0.zip) | [Manual setup](#manual-setup) for the original preview |
 
-### Option B. Clone the v0.18.0 preview
+### Option B. Clone the v0.19.0 preview
 
 **Recommended for developers who want a reproducible checkout.** Run these commands from the parent directory where you want to keep the project.
 
 ```powershell
-git clone --branch v0.18.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
+git clone --branch v0.19.0 --single-branch https://github.com/tkemmerling/signal-and-imagination-roku.git
 Set-Location signal-and-imagination-roku
 git describe --tags --exact-match
 ```
 
-The last command should print `v0.18.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
+The last command should print `v0.19.0`. Git may display a detached HEAD message because you checked out a release tag. This is expected.
 
-Continue to [guided setup](#guided-setup). For an earlier release, substitute its tag in the clone command and verify that tag in a fresh directory. Use guided setup for `v0.17.0` and `v0.16.0` and [manual setup](#manual-setup) for `v0.15.0`.
+Continue to [guided setup](#guided-setup). For an earlier release, substitute its tag in the clone command and verify that tag in a fresh directory. Use guided setup for `v0.18.0`, `v0.17.0` and `v0.16.0` and [manual setup](#manual-setup) for `v0.15.0`.
 
 ### Option C. Clone the development version
 
@@ -111,11 +114,11 @@ Continue to [Run offline tests](#run-offline-tests). Skip manual setup if you us
 
 Use `& ./scripts/setup.ps1 -Help` for usage. Exit code 0 means the requested preview or installation succeeded. Exit code 1 indicates a failure. A successful preview does not guarantee that downloads will succeed. See [installer recovery](troubleshooting.md#guided-setup-recovery) for conflicts or interrupted downloads.
 
-In the v0.19.0 candidate and on `main`, both preview and Apply validate the reviewed pins, direct requirements, wheel manifest and hashes before environment creation. Preview works offline. Apply checks again before using pip and stops on drift. Only the 11 reviewed packages are requested. The helper uses isolated pip with binary wheels and SHA-256 verification for missing packages. It checks dependency consistency and the installed inventory, retaining unrelated packages. Reuse checks versions only. Use a fresh checkout and environment to verify all wheel downloads.
+v0.19.0 is the first published preview with hash-verified Python installation. In this version and on `main`, both preview and Apply validate the reviewed pins, direct requirements, wheel manifest and hashes before environment creation. Preview works offline. Apply checks again before using pip and stops on drift. Only the 11 reviewed packages are requested. The helper uses isolated pip with binary wheels and SHA-256 verification for missing packages. It checks dependency consistency and the installed inventory, retaining unrelated packages. Reuse checks versions only. Use a fresh checkout and environment to verify all wheel downloads.
 
 ### Manual setup
 
-Use the following commands for the v0.19.0 candidate and `main` with Windows x64 CPython 3.12. For the v0.15.0 through v0.18.0 archives and tags, use the instructions shipped with that version. Those versions use `python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt` in the activated environment instead of the new helper.
+Use the following commands for v0.19.0 and `main` with Windows x64 CPython 3.12. For the v0.15.0 through v0.18.0 archives and tags, use the instructions shipped with that version. Those versions use `python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt` in the activated environment instead of the new helper.
 
 From the project root, run each command separately and stop if it fails. Use a fresh checkout if you already have an incompatible environment. The helper requires the checkout's own isolated `.venv` and runs the same validation as guided setup. It disables pip configuration files for this operation. Do not bypass validation if a download fails.
 

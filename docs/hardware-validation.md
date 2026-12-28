@@ -2,9 +2,11 @@
 
 [Project overview](../README.md) / [Roku setup](roku-setup.md) / Hardware validation
 
-**The v0.19.0 candidate has not been tested on a physical Roku.** Lab E used modified v0.18.0 source. Its ECP results establish playback position changes. Independent verification of Orbit Long motion, sound and synchronization at startup and after forward and backward seeks remains open in [issue #15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15).
+**The published v0.19.0 Developer Preview has not been independently verified on physical Roku hardware.**
 
-**The published v0.18.0, v0.17.0 and v0.16.0 previews remain unverified on physical hardware.** Lab E streamed synthetic media through a private API. Earlier builds used bundled clips. These tests cannot establish fresh installation or upgrade safety for the published distributions.
+Private builds demonstrated live streaming, artwork rendering, playback recovery, ratings and saved-state persistence on one Roku TV. Lab E streamed synthetic media through a private API using modified v0.18.0 source. Earlier builds used bundled clips. The unmodified v0.18.0, v0.17.0 and v0.16.0 previews also remain unverified on hardware.
+
+Fresh installation of the public distribution remains open in [issue #13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13). Roku External Control Protocol (ECP) telemetry confirmed position changes. Independent confirmation of Orbit Long motion, sound and synchronization at startup and after both seek directions remains open in [issue #15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15). These tests do not establish upgrade safety.
 
 Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
 
