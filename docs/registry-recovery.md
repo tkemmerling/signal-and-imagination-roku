@@ -15,6 +15,8 @@ Reinstalling Signal and Imagination restores application files. It cannot guaran
 
 The channel rebuilds Favorites from positive votes and available catalog entries. Each version has its own [file identity](architecture.md#file-identity-and-history). A renamed file or an unavailable version can appear to have lost its history even when the original record still exists.
 
+A video can display both **Watched** and **Resume**. Watched records a previous completion. Resume records your position during a later viewing. The carousel gives active progress priority over the Watched badge. Completing the video again removes its resume position and preserves its watched status.
+
 ## Before an upgrade
 
 1. Confirm that your existing PIN opens the channel. Stop on an unexpected prompt or rejection.

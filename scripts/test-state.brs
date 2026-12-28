@@ -39,7 +39,67 @@ sub Main()
     if RatingFor(votes,m.ratingIds.main) <> "+" or RatingFor(votes,m.ratingIds.alternate) <> "-" then print "FAIL stored ratings"
     if m.ratingStore.DoesExist("state") or m.progressSettings.DoesExist("state") then print "FAIL PIN-36"
     if m.pinStore.DoesExist("votes") or m.pinStore.DoesExist("recent") then print "FAIL PIN-36"
+    CheckReplay()
     print "complete"
+end sub
+
+sub ReplayResult(id as String, passed as Boolean)
+    if passed
+        print "PASS RW-" + id
+    else
+        print "FAIL RW-" + id
+    end if
+end sub
+
+sub CheckReplay()
+    SeedPlayback([{key:"alternate",title:"Demo",position:45}])
+    likedId = String(24,"a")
+    otherId = String(24,"b")
+    m.voteStore.votes = FormatJson(["+" + likedId,"-" + otherId])
+    LoadVideoRatings()
+    m.selectedMovie = {key:"main",title:"Demo"}
+    singleVersion = {versions:[m.selectedMovie]}
+    pair = {versions:[m.selectedMovie,{key:"alternate",title:"Demo"}]}
+    m.player = {visible:true,state:"playing",position:12,duration:60}
+    m.checkpointTimer = {Mark:ResetTimer,TotalMilliseconds:Elapsed,elapsed:0}
+    m.lastSavedPosition = invalid
+    ReplayResult("01", FindPlaybackPosition("main") = 0 and not m.watchedMovies.DoesExist("main"))
+    OnPlaybackPosition()
+    ReplayResult("02", FindPlaybackPosition("main") = 12 and not m.watchedMovies.DoesExist("main"))
+    m.player.state = "finished"
+    OnPlayerState()
+    ReplayResult("03", MovieStatus(singleVersion) = "Watched")
+    ReplayResult("04", FindPlaybackPosition("main") = 0)
+    alternatePreserved = FindPlaybackPosition("alternate") = 45 and MovieStatus(pair) = ""
+
+    m.player = {visible:true,state:"paused",position:22,duration:60}
+    m.lastSavedPosition = invalid
+    OnPlayerState()
+    ReplayResult("05", FindPlaybackPosition("main") = 22)
+    ReplayResult("06", m.watchedMovies.DoesExist("main"))
+    m.ui = {progressTrack:{},progressFill:{},watched:{},playButton:{},playIcon:{},play:{}}
+    SetDetailPlayback("main",60)
+    ReplayResult("07", m.ui.watched.visible and m.ui.play.text = "Resume at 0:22" and m.ui.progressTrack.visible)
+    ReplayResult("08", MovieStatus(singleVersion) = "" and MovieStatus(pair) = "")
+
+    ' Reload while both records exist, before completing the replay.
+    m.resumeEntries = []
+    m.watchedMovies = {}
+    LoadPlaybackProgress()
+    reloaded = FindPlaybackPosition("main") = 22 and m.watchedMovies.DoesExist("main")
+    m.player.state = "finished"
+    OnPlayerState()
+    LoadPlaybackProgress()
+    ReplayResult("09", FindPlaybackPosition("main") = 0 and MovieStatus(singleVersion) = "Watched")
+    ReplayResult("10", alternatePreserved and FindPlaybackPosition("alternate") = 45 and not m.watchedMovies.DoesExist("alternate"))
+    LoadVideoRatings()
+    byId = {}
+    byId[likedId] = m.selectedMovie
+    byId[otherId] = pair.versions[1]
+    favorites = LikedVideos(m.ratings,byId)
+    ratingsKept = RatingFor(m.ratings,likedId) = "+" and RatingFor(m.ratings,otherId) = "-"
+    ReplayResult("11", ratingsKept and favorites.Count() = 1 and favorites[0].key = "main")
+    ReplayResult("12", reloaded)
 end sub
 
 sub CheckCheckpoints()

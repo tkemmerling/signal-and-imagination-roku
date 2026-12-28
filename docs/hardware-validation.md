@@ -2,9 +2,24 @@
 
 [Project overview](../README.md) / [Roku setup](roku-setup.md) / Hardware validation
 
-**The published v0.18.0, v0.17.0 and v0.16.0 previews remain unverified on physical hardware.** The private builds below used bundled media and separate test storage. Their results do not establish fresh installation, live streaming or upgrade safety for these distributions.
+**The published v0.18.0, v0.17.0 and v0.16.0 previews remain unverified on physical hardware.** Lab E streamed synthetic media through a private API. Earlier builds used bundled clips. These tests cannot establish fresh installation or upgrade safety for the published distributions.
 
 Use a dedicated test Roku with an empty developer slot. Leave an existing installation in place if you rely on its data.
+
+## Live streaming on Lab E
+
+On December 27 and 28, 2026 (UTC), we tested Lab E (0.18.154) on one Roku TV (C134X, Roku OS 16.0.4 build 853). This private build used v0.18.0 source at `40ba751` with a modified manifest and separate registry sections. It replaced Lab D.3 in the developer slot. The installed checksum matched. The operator confirmed the setup prompt on the TV after the installer could not verify it from the console. This run did not test an empty slot or migration of earlier data.
+
+| Check | Observation |
+| --- | --- |
+| Access and browsing | The library stayed hidden until PIN confirmation. We saw 14 titles representing 15 files, 13 posters, one backdrop and a title-only fallback. Search, version selection, scrolling and return focus worked. |
+| Resume and ratings | The two versions retained separate resume offers at 0:22 and 0:45. Only the liked version appeared in Favorites. The PIN, offers, ratings and Favorites survived an app relaunch and a system restart. |
+| First completion | An unwatched control clip resumed at 0:12 and finished without further input. Watched and Play appeared. Only its resume entry disappeared from the visible history. Both version offers and ratings stayed intact. |
+| Replay | The short clip showed Watched after reaching the end. Replaying it restored Resume at 0:22 alongside Watched. The long clip retained its negative rating and ended testing with Resume at 0:45. |
+| Viewer observations | The viewer confirmed motion and aligned flashes and tones on the short clip, including its final cue on resume. For the long clip the viewer reported flashes and tones every five seconds. Distinct motion and alignment on that clip still need explicit confirmation. |
+| Controls | Handheld navigation and playback starts worked. The handheld trial did not establish both seek directions. Network remote commands advanced the long clip from 15.15 to 36.07 seconds and moved it back from 40.23 to 18.06 seconds. Playback continued, paused at 45.79 seconds and returned to browsing with Back. |
+
+Player samples establish position changes. Picture and sound after each seek still need viewer confirmation. We did not measure pitch or audiovisual timing. See [issue #15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15) for remaining physical checks.
 
 ## Test scope
 

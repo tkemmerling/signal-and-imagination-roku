@@ -10,9 +10,9 @@ try {
         PrivateChannelPin = 'StartPinEntry', 'HasValidPinRecord', 'IsPinIntegerType', 'StopPinEntry', 'OnPinChanged',
             'SetUpPin', 'CheckPin', 'StorePinRecord', 'PinEntryBlocked'
         MovieProgress = 'LoadPlaybackProgress', 'FindPlaybackPosition', 'OnPlaybackPosition', 'SavePlaybackPosition',
-            'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched'
+            'UpdatePlaybackProgress', 'OtherResumeEntries', 'MarkMovieWatched', 'PlaybackTimeLabel'
         PrivateChannelScene = 'OnPlayerState', 'OnKeyEvent'
-        Home = 'Notify'
+        Home = 'Notify', 'MovieStatus', 'SetDetailPlayback'
         VideoRatings = 'HandleRatingKey', 'PaintRatings', 'PaintThumb', 'RatingFailureMessage', 'LoadVideoRatings', 'SaveRating', 'VideoRatingId', 'ToggleRating', 'RatingFor', 'LikedVideos'
     }
     foreach ($component in $routines.Keys) {
@@ -33,13 +33,18 @@ try {
     $allowed = '^(Signal and Imagination PIN (setup|unlock) required\.|Movie progress saved at +[0-9]+ seconds\.|Movie marked watched\.|complete)$'
     # PIN-05 passes a single truncated object to the pinned Node interpreter.
     $parseError = "BRIGHTSCRIPT: ERROR: ParseJSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
-    $unexpected = @($lines | Where-Object { $_ -cne $warning -and $_ -cnotmatch $allowed })
+    $replay = @($lines -cmatch '^PASS RW-[0-9]{2}$')
+    $expectedReplay = 1..12 | ForEach-Object { 'PASS RW-{0:D2}' -f $_ }
+    $unexpected = @($lines | Where-Object { $_ -cne $warning -and $_ -cnotmatch $allowed -and $_ -cnotmatch '^PASS RW-[0-9]{2}$' })
     $expectedError = $unexpected.Count -eq 1 -and $unexpected[0] -ceq $parseError
-    if ($LASTEXITCODE -ne 0 -or -not $expectedError -or $lines[-1] -cne 'complete') {
-        $ids = $lines -cmatch '^FAIL PIN-[0-9]{2}$'
+    if ($LASTEXITCODE -ne 0 -or -not $expectedError -or ($replay -join ',') -cne ($expectedReplay -join ',') -or
+        $lines[-1] -cne 'complete') {
+        $ids = $lines -cmatch '^FAIL (PIN|RW)-[0-9]{2}$'
         throw "State checks failed or produced unexpected output. $ids"
     }
     Write-Output '[PASS] PIN-01 through PIN-40 including playback and rating checks'
+
+    Write-Output '[PASS] RW-01 through RW-12 including replay, alternate versions and Favorites'
 
     # Reuse the same extracted production routines and device substitutes.
     $registry = (Get-Content scripts/test-registry.brs -Raw) + "`n" + $code.Substring($code.IndexOf('sub BootPin('))
