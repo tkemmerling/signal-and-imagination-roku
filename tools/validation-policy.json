@@ -1,0 +1,13 @@
+{
+  "runtime": [
+    "cpython",
+    3,
+    12,
+    "win-amd64"
+  ],
+  "evaluated": "CPython 3.12.7 Windows x64",
+  "packages": 11,
+  "manifest_sha256": "5143fac5a3a6aad6c09a7ef13ddbff342de013dc5ddb57d0286b03a03d69a623",
+  "pins_sha256": "c3b8ef6af68590febeb16e73c06eb13c081d40764d28942260d6cbe36c73e176",
+  "direct_sha256": "29551e76cf58dc9cdcd560ebc1ede455c27abf43ff60c154955b70d4ab6cec91"
+}

@@ -21,7 +21,8 @@ class InstallerTests(unittest.TestCase):
         self.local.mkdir()
         self.scripts = self.root / "scripts"
         self.scripts.mkdir()
-        for script in ("setup.ps1", "setup-common.ps1", "doctor.ps1", "install-tools.ps1", "package_files.py"):
+        for script in ("setup.ps1", "setup-common.ps1", "doctor.ps1", "install-tools.ps1", "package_files.py",
+                       "validate-requirements.py", "install-python.py"):
             shutil.copyfile(HERE / script, self.scripts / script)
         names = ["manifest", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
         (self.scripts / "package-files.txt").write_text("\n".join(names))
@@ -29,7 +30,8 @@ class InstallerTests(unittest.TestCase):
             (self.root / name).touch()
         for name in ("config.json", "device-token.dpapi", "deployment.json"):
             (self.local / name).write_bytes(b"private-fixture")
-        for name in ("requirements.txt", "tools/requirements.txt", "tools/package.json", "tools/package-lock.json"):
+        for name in ("requirements.txt", "tools/requirements.txt", "tools/requirements-hashed.txt",
+                     "tools/validation-policy.json", "tools/wheel-manifest.json", "tools/package.json", "tools/package-lock.json"):
             (self.root / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(HERE.parent / name, self.root / name)
         self.env = os.environ.copy()
@@ -61,6 +63,8 @@ class InstallerTests(unittest.TestCase):
         site = folder / "Lib/site-packages"
         (site / "pip.py").write_text(
             "import sys\nprint('private-fixture')\nsys.exit(0 if sys.argv[-1] == 'check' else 1)\n")
+        for module in ("boto3", "requests"):
+            (site / (module + ".py")).touch()
         pins = ["pip==1"]
         if complete:
             pins.extend((self.root / "tools/requirements.txt").read_text().splitlines())
@@ -182,6 +186,74 @@ function Get-ProbeResult($Program, $Arguments, $Pattern) {
         self.assertFalse((self.local / "node_modules").exists())
         self.assertFalse((self.local / "package.json").exists())
         self.assertIn("[REUSE] Project Python", self.invoke())
+
+    def test_G01_create(self):
+        self.assertIn("[CREATE] Project Python", self.invoke())
+
+    def test_G02_reuse(self):
+        self.environment(complete=True)
+        self.assertIn("[REUSE] Project Python", self.invoke())
+
+    def test_G03_install(self):
+        self.environment()
+        self.assertIn("[INSTALL] Project Python", self.invoke())
+
+    def test_G04_conflict(self):
+        site = self.environment(complete=True)
+        (next(site.glob("boto3-*.dist-info")) / "METADATA").write_text("Name: boto3\nVersion: 0\n")
+        self.assertIn("incompatible", self.invoke(code=1))
+
+    def test_G05_missing_policy(self):
+        (self.root / "tools/validation-policy.json").unlink()
+        self.assertIn("HP-VAL-001", self.invoke(code=1))
+
+    def test_G06_changed_manifest(self):
+        (self.root / "tools/wheel-manifest.json").write_text("private-fixture")
+        self.assertIn("HP-VAL-012", self.invoke(code=1))
+
+    def test_G07_architecture(self):
+        doctor = self.scripts / "doctor.ps1"
+        doctor.write_text(doctor.read_text().replace("sysconfig.get_platform()", '"win32"'))
+        self.assertIn("[FAIL] CPython Windows x64", self.invoke(code=1))
+
+    def test_G08_preview(self):
+        self.assertIn("11 dependency declarations verified", self.invoke(unchanged=True))
+        self.assertFalse((self.root / ".venv").exists())
+
+    def test_G09_apply_rejects_before_pip(self):
+        self.environment()
+        (self.root / "tools/requirements-hashed.txt").write_text("--require-hashes\n")
+        self.assertIn("HP-VAL-011", self.invoke("-Apply", code=1))
+
+    def test_G10_simulated_install(self):
+        site = self.environment()
+        self.installed_tools()
+        (site / "pip.py").write_text("""
+from pathlib import Path
+import sys
+if sys.argv[-1] == 'check':
+    sys.exit(0)
+assert '--require-hashes' in sys.argv and '--only-binary=:all:' in sys.argv
+for line in Path(sys.argv[-1]).read_text().splitlines():
+    if line.startswith('--'):
+        continue
+    name, version = line.split()[0].split('==')
+    info = Path(__file__).parent / f'{name}-{version}.dist-info'
+    info.mkdir()
+    (info / 'METADATA').write_text(f'Name: {name}\\nVersion: {version}\\n')
+""")
+        self.assertIn("Hash-verified installation for 11", self.invoke("-Apply", unchanged=False))
+        self.assertIn("[REUSE] Project Python", self.invoke())
+
+    def test_G11_private_data_preserved(self):
+        self.environment(complete=True)
+        self.installed_tools()
+        # invoke checks all three private fixtures and the full filesystem snapshot.
+        self.assertIn("Original wheel hashes were not reverified", self.invoke("-Apply"))
+
+    def test_G12_sanitized_failure(self):
+        (self.root / "tools/requirements-hashed.txt").write_text("--index-url https://private-fixture.invalid")
+        self.assertIn("HP-VAL-010", self.invoke(code=1))
 
 
 if __name__ == "__main__":

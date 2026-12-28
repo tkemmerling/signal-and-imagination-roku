@@ -30,6 +30,10 @@ $versionArgs = @('-I', '-B', '-S', '--version')
 $pattern = '^Python \d+\.\d+\.\d+$'
 $version = Get-ProbeResult $python $versionArgs $pattern
 Write-SetupResult ($version -like 'Python 3.12.*') "Python on PATH ($(Format-DetectedValue $version))" 'Select Python 3.12 on PATH outside the WindowsApps alias.'
+$runtimeProbe = 'import sys, sysconfig; print(sys.implementation.name, sysconfig.get_platform())'
+$runtimeArgs = @('-I','-B','-S','-c',$runtimeProbe)
+$runtime = Get-ProbeResult $python $runtimeArgs '^cpython win-amd64$'
+Write-SetupResult ($runtime -eq 'cpython win-amd64') 'CPython Windows x64' 'Select 64-bit x64 CPython 3.12.'
 $node = Get-ProbeResult 'node.exe' @('--version') '^v\d+\.\d+\.\d+$'
 Write-SetupResult ($node -like 'v22.*') "Node.js ($(Format-DetectedValue $node))" 'Install Node.js 22 or select it on PATH.'
 $npm = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue
@@ -58,6 +62,8 @@ $localVersion = Get-ProbeResult $venv $versionArgs $pattern
 $ready = ($localVersion -like 'Python 3.12.*') -and (Test-Path -LiteralPath "$root/.venv/pyvenv.cfg" -PathType Leaf)
 Write-SetupResult $ready 'Project Python 3.12 environment' 'Check .venv or create it with python -m venv .venv.'
 if ($ready) {
+    $localRuntime = Get-ProbeResult $venv $runtimeArgs '^cpython win-amd64$'
+    Write-SetupResult ($localRuntime -eq 'cpython win-amd64') 'Project CPython Windows x64' 'Check .venv architecture.'
     # Windows can spell the same environment with a short or long directory name.
     $probe = 'from pathlib import Path; import sys; print(Path(sys.executable).resolve() == Path(sys.argv[1]).resolve())'
     $selected = Get-ProbeResult $python @('-I', '-B', '-S', '-c', $probe, $venv) '^True$'
