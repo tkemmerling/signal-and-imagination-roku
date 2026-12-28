@@ -66,6 +66,23 @@ An interrupted installation can leave a temporary `.local/npm-stage-*` folder. L
 
 Never delete the entire `.local` directory to repair a tool installation. It can contain protected credentials and deployment records.
 
+### Python dependency verification on main
+
+Run `python -I -B -S scripts/validate-requirements.py` from the checkout root for a read-only diagnosis. Keep the files from a single reviewed revision together.
+
+| Diagnostic | Recovery |
+| --- | --- |
+| HP-VAL-001 | Check that the dependency inputs exist and are readable. |
+| HP-VAL-002 to HP-VAL-003 | Restore the exact reviewed versions. Ranges belong in the root requirements file only. |
+| HP-VAL-004 to HP-VAL-006 | Stop and compare the declared SHA-256 against the reviewed wheel manifest. |
+| HP-VAL-007 to HP-VAL-009 | Restore the full package list without duplicates or additions. |
+| HP-VAL-010 to HP-VAL-011 | Restore the supported format, binary-only flag and required hash checking. |
+| HP-VAL-012 | Restore the reviewed policy, manifest and validator together. |
+| HP-VAL-013 | Select CPython 3.12 for Windows x64. Check both PATH and the project interpreter. |
+| HP-VAL-014 | Compare both requirements files with the reviewed policy. Check for changed line endings. |
+
+If validation succeeds but pip fails, check connectivity, wheel availability and your interpreter. A matching version in an existing environment does not verify the original download. Stop on a suspected hash mismatch. Never disable hash checks or copy a digest from a failed download into the policy. Keep existing environments intact and retry in a fresh checkout after resolving the cause.
+
 ### Damaged JavaScript tools
 
 On v0.16.0 through v0.18.0 and `main`, run `& ./scripts/doctor.ps1` from the project root. On a fresh checkout, missing tools are expected. Follow [guided setup](installation.md#guided-setup) to install them. For the original v0.15.0 archive, use [manual setup](installation.md#manual-setup) in a fresh folder.

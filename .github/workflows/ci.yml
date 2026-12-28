@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+          architecture: x64
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.20.0'
@@ -23,8 +24,11 @@ jobs:
       - name: Install test dependencies
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt
-          python -m pip check
+          python -I -B -S scripts/validate-requirements.py
+          python -I -B -S scripts/test-requirements.py
+          python -I -B -m venv .venv
+          & .\.venv\Scripts\python.exe -I -B -S scripts/install-python.py
+          Add-Content -Path $env:GITHUB_PATH -Value "$PWD\.venv\Scripts"
           & ./scripts/install-tools.ps1
       - name: Run offline checks
         run: ./scripts/check.ps1
@@ -32,7 +36,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           npm.cmd audit --prefix .local
-          python -m pip freeze --exclude-editable > "$env:RUNNER_TEMP/installed.txt"
+          & .\.venv\Scripts\python.exe -I -B -m pip freeze --exclude-editable > "$env:RUNNER_TEMP/installed.txt"
           python -m venv "$env:RUNNER_TEMP/audit"
           $audit = "$env:RUNNER_TEMP/audit/Scripts/python.exe"
           & $audit -m pip install pip-audit==2.10.1

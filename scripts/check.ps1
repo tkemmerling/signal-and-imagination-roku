@@ -23,6 +23,9 @@ try {
     Write-Output '[PASS] Python syntax'
     node --check scripts/render-flow.cjs
     Write-Output '[PASS] JavaScript syntax'
+    python -I -B -S scripts/test-requirements.py
+    python -I -B -S scripts/test-install-python.py
+    Write-Output '[PASS] Python dependency policy and simulated installation'
     python -B scripts/test-setup.py
     Write-Output '[PASS] Setup diagnostics'
     python -B scripts/test-installer.py

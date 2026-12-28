@@ -16,7 +16,7 @@ Choose the instructions that match your source. Both paths end with offline test
 | --- | --- | --- |
 | Windows | Current supported version | Local development environment |
 | PowerShell | 7 | Project scripts |
-| Python | 3.12 | API and supporting tools |
+| Python | 3.12 (CPython x64 on main) | API and supporting tools |
 | Node.js | 22 | BrightScript tests and artwork tools |
 | npm | Included with Node.js | JavaScript dependencies |
 | Git | Optional for ZIP users | Cloning and contributing |
@@ -106,20 +106,22 @@ Review the plan. `CREATE` includes the Python environment and its packages. `INS
 
 Continue to [Run offline tests](#run-offline-tests). Skip manual setup if you used the installer.
 
-`setup.ps1 -Apply` checks the plan again. It uses the project Python interpreter, the existing requirements and constraints, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
+`setup.ps1 -Apply` checks the plan again. It uses the project Python interpreter, the verified Python dependency list, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
 
 Use `& ./scripts/setup.ps1 -Help` for usage. Exit code 0 means the requested preview or installation succeeded. Exit code 1 indicates a failure. A successful preview does not guarantee that downloads will succeed. See [installer recovery](troubleshooting.md#guided-setup-recovery) for conflicts or interrupted downloads.
 
+On `main`, both preview and Apply validate the reviewed pins, direct requirements, wheel manifest and hashes before environment creation. Preview works offline. Apply checks again before using pip and stops on drift. Only the 11 reviewed packages are requested. The helper uses isolated pip with binary wheels and SHA-256 verification for missing packages. It checks dependency consistency and the installed inventory, retaining unrelated packages. Reuse checks versions only. Use a fresh checkout and environment to verify all wheel downloads.
+
 ### Manual setup
 
-Use this path for the v0.15.0 archive or tag, or to run each installation step yourself.
+Use the following commands on main with Windows x64 CPython 3.12. For the v0.15.0 through v0.18.0 archives and tags, use the instructions shipped with that version. Those versions use `python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt` in the activated environment instead of the new helper.
 
-From the project root, create a virtual environment and install the Python dependencies and local JavaScript tools.
+From the project root, run each command separately and stop if it fails. Use a fresh checkout if you already have an incompatible environment. The helper requires the checkout's own isolated `.venv` and runs the same validation as guided setup. It disables pip configuration files for this operation. Do not bypass validation if a download fails.
 
 ```powershell
 python -m venv .venv
 & .\.venv\Scripts\Activate.ps1
-python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt
+python -I -B -S scripts/install-python.py
 & ./scripts/install-tools.ps1
 ```
 

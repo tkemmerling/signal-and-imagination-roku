@@ -1,0 +1,104 @@
+{
+  "target": "CPython 3.12.7 Windows x64",
+  "packages": [
+    {
+      "name": "boto3",
+      "version": "1.45.5",
+      "selected": {
+        "filename": "boto3-1.45.5-py3-none-any.whl",
+        "bytes": 140978,
+        "sha256": "2c409a88c1da3402fbd6d0db87dc4bd77d0815b4ae95f9dc8a79cd7164900b82"
+      }
+    },
+    {
+      "name": "botocore",
+      "version": "1.45.5",
+      "selected": {
+        "filename": "botocore-1.45.5-py3-none-any.whl",
+        "bytes": 17703171,
+        "sha256": "61c8dfd2c779b772305c3abb41f070424215eec602fb6ef2449ae5843982c3e4"
+      }
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "selected": {
+        "filename": "certifi-2026.11.20-py3-none-any.whl",
+        "bytes": 127913,
+        "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+      }
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "selected": {
+        "filename": "charset_normalizer-3.5.3-cp312-cp312-win_amd64.whl",
+        "bytes": 214472,
+        "sha256": "40b2ba91f0851aa864994b3c7022e4d96d09026717e6a72e44410d6fb3a74a13"
+      }
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "selected": {
+        "filename": "idna-3.22-py3-none-any.whl",
+        "bytes": 70668,
+        "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+      }
+    },
+    {
+      "name": "jmespath",
+      "version": "1.1.0",
+      "selected": {
+        "filename": "jmespath-1.1.0-py3-none-any.whl",
+        "bytes": 20419,
+        "sha256": "a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64"
+      }
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "selected": {
+        "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+        "bytes": 92853,
+        "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+      }
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "selected": {
+        "filename": "requests-2.34.2-py3-none-any.whl",
+        "bytes": 73075,
+        "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+      }
+    },
+    {
+      "name": "s3transfer",
+      "version": "0.19.4",
+      "selected": {
+        "filename": "s3transfer-0.19.4-py3-none-any.whl",
+        "bytes": 97176,
+        "sha256": "9c2dbe1969cf080cbe1da01a99e96875c790dd4c98cfcc87b6f78a88b7b1d34b"
+      }
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "selected": {
+        "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+        "bytes": 348210,
+        "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+      }
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "selected": {
+        "filename": "urllib3-2.8.1-py3-none-any.whl",
+        "bytes": 137362,
+        "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435"
+      }
+    }
+  ]
+}

@@ -34,7 +34,7 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 | [v0.16.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) | Use [guided setup](docs/installation.md#guided-setup) to reproduce this earlier preview. |
 | [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) for this earlier release. |
 
-**Requirements.** Use Windows, PowerShell 7, Python 3.12 and Node.js 22 with npm. You need internet access for downloads. Git is optional for ZIP users.
+**Requirements.** Use Windows, PowerShell 7, CPython 3.12 x64 and Node.js 22 with npm. On main, setup validates Python dependencies offline and checks hashes when installing missing wheels. You need internet access for downloads. Git is optional for ZIP users.
 
 ### 1. Get the source
 

@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 if ($Help) {
     Write-Output @'
-Windows, PowerShell 7, Python 3.12, Node.js 22 and npm are required.
+Windows, PowerShell 7, CPython 3.12 x64, Node.js 22 and npm are required.
 ./scripts/setup.ps1          Preview the plan without installing anything.
 ./scripts/setup.ps1 -Apply   Install local tools using the package registries.
 ./scripts/setup.ps1 -Help    Show this help.
@@ -29,7 +29,9 @@ import sys
 from importlib.metadata import distributions
 from pathlib import Path
 
-assert sys.version_info[:2] == (3, 12)
+import sysconfig
+assert sys.version_info[:2] == (3, 12) and sys.implementation.name == "cpython"
+assert sysconfig.get_platform() == "win-amd64"
 site = Path(sys.executable).parents[1] / "Lib/site-packages"
 pins = dict(line.split("==") for line in Path(sys.argv[1]).read_text().splitlines() if line)
 found = {}
@@ -47,19 +49,15 @@ print("REUSE" if pins.keys() <= found.keys() else "INSTALL")
     return $plan
 }
 
-function Invoke-LocalPip([string[]]$Options) {
-    & $venv -I -B -m pip --isolated --require-virtualenv --disable-pip-version-check @Options *> $null
-    if ($LASTEXITCODE -ne 0) { throw 'pip failed' }
-}
-
 $failure = 'Resolve prerequisite errors before installing.'
 try {
     & "$PSScriptRoot/doctor.ps1" -PrerequisitesOnly
     if ($LASTEXITCODE -ne 0) { throw 'Missing prerequisites' }
+    $python = Get-SetupPython
+    $failure = 'Dependency validation failed. See docs/troubleshooting.md.'
+    & $python -I -B -S "$PSScriptRoot/validate-requirements.py" 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'Invalid dependency inputs' }
     $failure = 'Check .venv for incompatible versions, missing pip or links. See docs/troubleshooting.md.'
-    foreach ($file in 'requirements.txt','tools/requirements.txt') {
-        if (!(Test-Path -LiteralPath "$root/$file" -PathType Leaf)) { throw 'Missing requirements' }
-    }
     $plan = Get-PythonPlan
     Write-Output "[$plan] Project Python environment and dependencies"
     $failure = 'Check .local for linked paths or conflicting JavaScript tools. See docs/troubleshooting.md.'
@@ -77,11 +75,9 @@ try {
         Write-Output '[PASS] Created .venv'
     }
     $failure = 'Python installation failed. Check registry access and inspect .venv before retrying.'
-    if ($plan -ne 'REUSE') {
-        Invoke-LocalPip @('install','--only-binary=:all:','-r',"$root/requirements.txt",'-c',"$root/tools/requirements.txt")
-    }
+    & $venv -I -B -S "$PSScriptRoot/install-python.py" 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'Python verification failed' }
     $failure = 'Python dependency verification failed. See docs/troubleshooting.md.'
-    Invoke-LocalPip @('check')
     if ((Get-PythonPlan) -ne 'REUSE') { throw 'Missing dependencies' }
     Write-Output '[PASS] Python dependencies verified'
     $failure = 'JavaScript installation failed. Check registry access and see docs/troubleshooting.md.'
