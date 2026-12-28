@@ -24,7 +24,12 @@ Use a demonstration library and an authorized development device. Follow [Roku s
 - Confirm moving picture and sound. Pause after five seconds, return to browsing and reopen the same version. Verify that the other version has independent progress.
 - Toggle a rating and reopen the channel. Check the saved rating, Favorites and resume position. Finish one test video and confirm that only its resume entry disappears and it is marked watched.
 - Replay the completed version for at least five seconds, pause and return. Check for both Watched and Resume in details and no Watched badge on the in-progress card. Finish the replay. Confirm that Play replaces Resume, Watched remains and the alternate version retains its position and rating.
-- Test handheld and network controls separately. Seek forward and backward on the same version. Record positions before and after each jump. Ask a viewer to confirm the new picture and check sound against a visible cue after each seek. Record any missing observations.
+- Record the control method for each playback test. Distinguish Roku External Control Protocol (ECP) commands from physical handheld input.
+- Seek forward and backward on the same version. Record the position before each seek and the first stable position afterward.
+- Verify pause, Back and resume. Record the saved offer and the first resumed player sample. Restore and verify the original displayed position.
+- Confirm that alternate-version progress, ratings and Favorites remain unchanged.
+- Record moving picture, audible sound and synchronization separately at the start and after each seek. Identify the evidence from a viewer, external measurements or player telemetry.
+- Report untested handheld behavior and missing audiovisual observations explicitly. Player progression alone cannot establish what appeared on the TV or came through its speakers.
 
 Update the [hardware test results](hardware-validation.md) with the date, model, OS build, source revision or app build, installation path, media source and control method. Separate observed results from blocked and untested checks. Link outstanding issues and omit device identifiers, private captures and credentials.
 

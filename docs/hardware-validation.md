@@ -21,6 +21,22 @@ On December 27 and 28, 2026 (UTC), we tested Lab E (0.18.154) on one Roku TV (C1
 
 Player samples establish position changes. Picture and sound after each seek still need viewer confirmation. We did not measure pitch or audiovisual timing. See [issue #15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15) for remaining physical checks.
 
+### API-controlled playback verification
+
+On December 28, 2026 (UTC), a follow-up test used Roku's External Control Protocol (ECP) for all remote inputs on the same development TV. The private Lab E build streamed the 90-second version of the synthetic video.
+
+| Check | Observation |
+| --- | --- |
+| Forward seek | Playback advanced from 15.232 to 36.019 seconds. |
+| Backward seek | Playback moved from 46.690 to 27.023 seconds. |
+| Pause and return | Playback paused at 36.022 seconds. Back returned to Continue Watching. |
+| Resume | The channel offered 0:35. The first resumed player sample was 35.579 seconds. |
+| Restoration | The short and long versions again offered 0:22 and 0:45 respectively. Both ratings, Favorites and the completed control title remained unchanged. |
+
+Network-controlled seeking, pause, Back and resume passed. Five pairs of before-and-after screenshots matched exactly across the two versions, Favorites, the control title and Continue Watching.
+
+Player positions advanced after both seeks. This run did not independently verify visible motion, audible sound or synchronization. Handheld seeking remains unverified.
+
 ## Test scope
 
 On December 22 and 23, 2026, we tested private Lab C builds on one Roku TV (C134X, Roku OS 16.0.4 build 853). The channel used a separate registry namespace, a synthetic catalog and bundled clips. We sent remote commands over the local network and checked screens, player positions and selected console messages. A viewer assessed picture and sound on the TV.
