@@ -2,6 +2,10 @@
 
 [Project overview](../README.md) / Architecture
 
+## Developer tools in the v0.19.0 candidate
+
+The [Windows installer](installation.md#set-up-the-tools) validates dependency versions and hashes before pip runs. The [offline artwork preview](../scripts/carousel.md#offline-preparation) checks local artwork and prepares an index without contacting AWS. Both run on the developer PC. The Roku playback and registry code remains unchanged from v0.18.0.
+
 ## Playback path
 
 ```mermaid
@@ -68,7 +72,7 @@ For the projected artwork layout, see [carousel textures](../scripts/carousel.md
 
 ## Registry integrity
 
-In v0.18.0, [RegistryStorage.brs](../components/RegistryStorage.brs) validates each history or ratings list as a whole. A single invalid entry suspends writes to that list so a later save cannot silently discard neighboring entries.
+Since v0.18.0, [RegistryStorage.brs](../components/RegistryStorage.brs) validates each history or ratings list as a whole. A single invalid entry suspends writes to that list so a later save cannot silently discard neighboring entries.
 
 1. Validate the proposed records and serialize them.
 2. Verify that each stored value still matches the baseline loaded or last confirmed by the channel.

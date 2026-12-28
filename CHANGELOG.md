@@ -1,5 +1,27 @@
 # Change log
 
+## v0.19.0 Developer Preview candidate
+
+Unreleased. Planned as a source-only prerelease. The latest published preview is [v0.18.0](#v0180-developer-preview).
+
+### Artwork and metadata
+
+- Prepare authorized posters, backdrops and synopses. [Preview the proposed artwork index offline](scripts/carousel.md#offline-preparation) before connecting to AWS.
+- Check source and output hashes, JPEG dimensions and rendering receipts. Stop publication if the proposed index would lose existing titles, fields or video associations.
+
+### Windows setup
+
+- Verify SHA-256 hashes when installing the 11 approved Python wheels on Windows x64 with CPython 3.12. Guided setup, manual setup and CI share the installer.
+- Reject missing or incorrect hashes and non-exact versions before invoking pip. Reusing an environment checks installed versions without rechecking the original downloads.
+- Keep the Python pins, npm lockfile and security override unchanged. See [setup recovery](docs/troubleshooting.md#guided-setup-recovery) and [dependency maintenance](CONTRIBUTING.md#updating-dependencies).
+
+### Testing and limitations
+
+- Expand the Python suite to 213 tests and exercise replay history after completion. The Roku application and Lambda source are unchanged from v0.18.0.
+- Document [live playback on one development TV](docs/hardware-validation.md) and provide an [independent testing guide](docs/independent-testing.md) and [report template](docs/hardware-test-report.md).
+- A private build verified seeking through Roku's External Control Protocol (ECP). Independent confirmation of motion, sound and synchronization for Orbit Long at startup and after both seeks remains open in [#15](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15).
+- Fresh installation of the public distribution remains unverified ([#13](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13)). Use a dedicated test device with an empty developer slot. Upgrades can leave the PIN, history and ratings inaccessible. Registry backup and migration remain unsupported.
+
 ## v0.18.0 developer preview
 
 [Published December 27, 2026](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.18.0) as a source-only prerelease.

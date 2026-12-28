@@ -11,13 +11,17 @@
 | [v0.16.0](CHANGELOG.md#v0160-developer-preview) | Guided Windows setup and local configuration checks |
 | [v0.15.0](CHANGELOG.md#v0150-developer-preview) | Initial open-source developer preview |
 
+## v0.19.0 Developer Preview candidate
+
+The [candidate](CHANGELOG.md#v0190-developer-preview-candidate) adds offline previews for owned artwork, hash-verified Python installation and [hardware test evidence](docs/hardware-validation.md) from one development TV. The independent hardware milestone moves to v0.20.0.
+
 ## Proposed milestones
 
 The [registry investigation](https://github.com/tkemmerling/signal-and-imagination-roku/issues/16) is complete. [Recovery limits](docs/registry-recovery.md#recovery-limits) still apply. Independent hardware validation is next.
 
 | Target | Goal | How to check it |
 | --- | --- | --- |
-| v0.19.0 | Validate on independent hardware | Record the model and firmware, then verify a fresh install, PIN gating, navigation, video, sound, resume and ratings on a dedicated test Roku. Assess upgrades separately. |
+| v0.20.0 | Validate on independent hardware | Record model and firmware. Verify an [empty-slot installation, PIN and navigation](https://github.com/tkemmerling/signal-and-imagination-roku/issues/13), resume and ratings. Independently confirm [Orbit Long picture, sound and sync](https://github.com/tkemmerling/signal-and-imagination-roku/issues/15) at startup and after seeking in both directions. Assess upgrades separately. |
 | v1.0.0 | Make setup and playback reproducible | Have an independent tester follow the published guide from a clean checkout through playback. Publish tested configurations, known limits and the supported upgrade policy. |
 
 ## Help test the preview

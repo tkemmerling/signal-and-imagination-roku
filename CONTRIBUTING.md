@@ -96,6 +96,8 @@ When updating dependencies, review the Python constraints in [tools/requirements
 
 ### Reviewing Python wheels on main
 
+The v0.19.0 candidate uses this workflow for guided setup, manual installation and CI. When reproducing a published preview through v0.18.0, use its own installation guide.
+
 1. Review the direct ranges and the full dependency graph for Windows x64 CPython 3.12, including transitive dependencies. Keep one exact pin per package in `tools/requirements.txt`. The installer uses the reviewed complete list with automatic dependency resolution disabled.
 2. Review each selected wheel's compatibility, origin, release status, filename, byte count and SHA-256. Verify the downloaded bytes independently. Keep wheels and package-manager logs out of Git. Update [wheel metadata](tools/wheel-manifest.json) and the [hashed list](tools/requirements-hashed.txt) together. Use canonical names, exact numeric versions and one lowercase SHA-256 per line.
 3. Review the target and package count in [the policy](tools/validation-policy.json). Set `direct_sha256`, `pins_sha256` and `manifest_sha256` from the exact bytes of `requirements.txt`, `tools/requirements.txt` and `tools/wheel-manifest.json`, respectively. Use LF as specified in `.gitattributes`. Compute lowercase SHA-256 with `(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()`.
