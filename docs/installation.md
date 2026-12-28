@@ -6,6 +6,7 @@ Choose the instructions that match your source. Both paths end with offline test
 
 | Your source | Next step |
 | --- | --- |
+| v0.19.0 candidate checkout | [Preview guided setup](#guided-setup) directly from this checkout. The v0.18.0 download below uses the earlier installer. |
 | v0.18.0, v0.17.0, v0.16.0 or latest `main` checkout | [Preview guided setup](#guided-setup) |
 | v0.15.0 ZIP or release tag | [Check prerequisites](#verify-prerequisites), then use [manual setup](#manual-setup) |
 | No checkout yet | [Get the source](#choose-how-to-obtain-the-source) |
@@ -16,7 +17,7 @@ Choose the instructions that match your source. Both paths end with offline test
 | --- | --- | --- |
 | Windows | Current supported version | Local development environment |
 | PowerShell | 7 | Project scripts |
-| Python | 3.12 (CPython x64 on main) | API and supporting tools |
+| Python | 3.12 (CPython x64 for the v0.19.0 candidate and `main`) | API and supporting tools |
 | Node.js | 22 | BrightScript tests and artwork tools |
 | npm | Included with Node.js | JavaScript dependencies |
 | Git | Optional for ZIP users | Cloning and contributing |
@@ -74,7 +75,7 @@ Set-Location signal-and-imagination-roku
 
 ## Verify prerequisites
 
-On v0.16.0 through v0.18.0 and `main`, [guided setup](#guided-setup) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
+On v0.16.0 and later, [guided setup](#guided-setup) checks system prerequisites for you. Use `& ./scripts/doctor.ps1` after installation to check the active Python environment, JavaScript tools and default package files. On a fresh checkout, missing local tools are expected.
 
 For the v0.15.0 archive or a manual installation, run these commands from the project root.
 
@@ -106,15 +107,15 @@ Review the plan. `CREATE` includes the Python environment and its packages. `INS
 
 Continue to [Run offline tests](#run-offline-tests). Skip manual setup if you used the installer.
 
-`setup.ps1 -Apply` checks the plan again. It uses the project Python interpreter, the verified Python dependency list, and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
+`setup.ps1 -Apply` checks the plan again. It uses the project Python interpreter, the dependency files shipped with your version and the locked npm packages with lifecycle scripts disabled. First installation requires internet access. Package managers may use their normal caches. The installer verifies Python dependency consistency and runs the local diagnostic. Activation is temporary during verification, so activate the environment in your own shell as shown above.
 
 Use `& ./scripts/setup.ps1 -Help` for usage. Exit code 0 means the requested preview or installation succeeded. Exit code 1 indicates a failure. A successful preview does not guarantee that downloads will succeed. See [installer recovery](troubleshooting.md#guided-setup-recovery) for conflicts or interrupted downloads.
 
-On `main`, both preview and Apply validate the reviewed pins, direct requirements, wheel manifest and hashes before environment creation. Preview works offline. Apply checks again before using pip and stops on drift. Only the 11 reviewed packages are requested. The helper uses isolated pip with binary wheels and SHA-256 verification for missing packages. It checks dependency consistency and the installed inventory, retaining unrelated packages. Reuse checks versions only. Use a fresh checkout and environment to verify all wheel downloads.
+In the v0.19.0 candidate and on `main`, both preview and Apply validate the reviewed pins, direct requirements, wheel manifest and hashes before environment creation. Preview works offline. Apply checks again before using pip and stops on drift. Only the 11 reviewed packages are requested. The helper uses isolated pip with binary wheels and SHA-256 verification for missing packages. It checks dependency consistency and the installed inventory, retaining unrelated packages. Reuse checks versions only. Use a fresh checkout and environment to verify all wheel downloads.
 
 ### Manual setup
 
-Use the following commands on main with Windows x64 CPython 3.12. For the v0.15.0 through v0.18.0 archives and tags, use the instructions shipped with that version. Those versions use `python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt` in the activated environment instead of the new helper.
+Use the following commands for the v0.19.0 candidate and `main` with Windows x64 CPython 3.12. For the v0.15.0 through v0.18.0 archives and tags, use the instructions shipped with that version. Those versions use `python -m pip install --only-binary=:all: -r requirements.txt -c tools/requirements.txt` in the activated environment instead of the new helper.
 
 From the project root, run each command separately and stop if it fails. Use a fresh checkout if you already have an incompatible environment. The helper requires the checkout's own isolated `.venv` and runs the same validation as guided setup. It disables pip configuration files for this operation. Do not bypass validation if a download fails.
 
@@ -125,7 +126,7 @@ python -I -B -S scripts/install-python.py
 & ./scripts/install-tools.ps1
 ```
 
-The npm helper uses the manifest and lockfile in `tools/`. On v0.16.0 through v0.18.0 and `main`, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
+The npm helper uses the manifest and lockfile in `tools/`. On v0.16.0 and later, it reuses matching tools in `.local/` and stops on conflicts. The original v0.15.0 helper replaces `.local/node_modules/`. Keep custom npm projects elsewhere.
 
 Reactivate `.venv` when opening a new shell. Run all commands in these guides from the repository root. The wrappers resolve `python` from your active environment.
 
@@ -137,7 +138,7 @@ With the virtual environment active, run the [local checks](../README.md#local-c
 & ./scripts/check.ps1
 ```
 
-On v0.16.0 through v0.18.0 and `main`, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
+On v0.16.0 and later, expect exit code 0 and `All offline checks passed.` The original v0.15.0 archive reports three Python suites ending in `OK`, both BrightScript harnesses passing and successful compiler validation. See [how to read the results](troubleshooting.md#reading-offline-check-results).
 
 > **You can stop here.** You can develop and contribute after these checks pass. The rest of this guide is for operators preparing a media service. If your only Roku has a channel you rely on, leave it installed. See [device storage risks](roku-setup.md#before-installing).
 
@@ -145,7 +146,7 @@ Before choosing a device, review the [hardware test results](hardware-validation
 
 ## Command reference
 
-Run commands from the project root in PowerShell 7. This table describes v0.16.0 through v0.18.0 and `main`. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
+Run commands from the project root in PowerShell 7. This table describes v0.16.0 and later. The original v0.15.0 archive uses manual setup and displays target details in its plain deployment preview.
 
 | Command | Purpose | Effect |
 | --- | --- | --- |

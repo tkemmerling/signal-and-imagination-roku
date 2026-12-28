@@ -6,6 +6,12 @@
 
 Stream your own videos from a private Amazon S3 bucket to Roku. Browse a carousel by collection, jump to a letter or search filenames. Pick a version, rate it and resume that same file later.
 
+## v0.19.0 Developer Preview candidate
+
+This source-only candidate adds [offline artwork previews](scripts/carousel.md), verifies hashes when installing Python wheels and includes an [independent Roku testing guide](docs/independent-testing.md). [Read the candidate notes](CHANGELOG.md#v0190-developer-preview-candidate).
+
+**v0.19.0 is unpublished.** If your checkout contains [build 0.19.0](manifest), [preview setup](#2-preview-setup) from its root. For the latest published source, use the v0.18.0 links below.
+
 ## v0.18.0 Developer Preview
 
 Signal and Imagination v0.18.0 checks saved playback progress, watched history and ratings. It verifies writes, warns when storage runs low and pauses updates to unreadable records. If you see an unexpected PIN setup prompt, stop before entering digits and read the [recovery guide](docs/registry-recovery.md). [See what changed](CHANGELOG.md#v0180-developer-preview).
@@ -16,7 +22,7 @@ Already have the v0.18.0 source? Open the folder containing `manifest` and [prev
 
 **The download contains source code.** You must configure and build your own channel before installing it on a Roku.
 
-> **Start with the offline checks.** Private builds demonstrated live streaming, artwork rendering and playback recovery on one Roku TV. Resume positions and ratings survived an app relaunch and a TV restart. The published v0.18.0 preview remains unverified as an unmodified installation. See the [hardware results and limitations](docs/hardware-validation.md). Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
+> **Start with the offline checks.** Private builds demonstrated live streaming, artwork rendering and playback recovery on one Roku TV. Resume positions and ratings survived an app relaunch and a TV restart. Fresh installation of the unmodified v0.18.0 preview and the v0.19.0 candidate remains unverified. See the [hardware results and limitations](docs/hardware-validation.md). Use a dedicated test Roku with an empty developer slot. If you rely on an existing channel, leave it installed. An upgrade could cost you access to your PIN, playback history and ratings.
 
 ![A radio telescope sends a golden signal to a whale filled with mountains and a winding river](images/splash-hd.jpg)
 
@@ -34,7 +40,7 @@ Run the development checks on a Windows PC. You can work on the code without AWS
 | [v0.16.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.16.0) | Use [guided setup](docs/installation.md#guided-setup) to reproduce this earlier preview. |
 | [v0.15.0 Developer Preview](https://github.com/tkemmerling/signal-and-imagination-roku/releases/tag/v0.15.0) | Use [manual setup](docs/installation.md#manual-setup) for this earlier release. |
 
-**Requirements.** Use Windows, PowerShell 7, CPython 3.12 x64 and Node.js 22 with npm. On main, setup validates Python dependencies offline and checks hashes when installing missing wheels. You need internet access for downloads. Git is optional for ZIP users.
+**Requirements.** Use Windows, PowerShell 7, CPython 3.12 x64 and Node.js 22 with npm. In the v0.19.0 candidate and on `main`, setup validates Python dependencies offline and checks hashes when installing missing wheels. You need internet access for downloads. Git is optional for ZIP users.
 
 ### 1. Get the source
 
@@ -182,7 +188,7 @@ Use synthetic examples. Keep PINs, passwords, tokens, signed links, device ident
 
 ## Project information
 
-See the manifest for [Build 0.18.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
+See the manifest for [Build 0.19.0](manifest), the [change log](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security guidance](SECURITY.md). The [artwork gallery](docs/screenshots/README.md) shows the included channel graphics.
 
 ## License
 
