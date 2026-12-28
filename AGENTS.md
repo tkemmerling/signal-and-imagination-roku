@@ -2,6 +2,39 @@
 
 Read [README.md](README.md), the [manifest](manifest) and [carousel format](scripts/carousel.md). Use PowerShell 7 at the root. Keep local configuration, packages, logs, credentials, signed links and personal media out of Git.
 
+## Project independence
+
+Keep this checkout self-contained. Use its own source, scripts, documentation, tests and configuration templates. Exchange data through documented formats and APIs. Do not depend on another checkout, its paths, credentials, scripts or artifacts. Keep private development output in ignored local storage.
+
+Support fresh clones and source archives. Keep the operator checkout independent of external worktrees and shared Git object stores. Do not share project inputs through symlinks, junctions or hard links.
+
+## Standing authorization
+
+Within the requested scope, local development, documentation, offline tests with existing tools and diff preparation are permitted. A review or plan authorizes inspection only. Follow any narrower instructions from the operator.
+
+Routine non-force pushes to dedicated feature branches are permitted after destination, diff and privacy review unless the operator requires prior review or prohibits pushing. Obtain explicit approval for each of the following actions.
+
+- Push to main or a release branch, create or push tags, force push or rewrite history.
+- Merge pull requests, delete branches, publish or edit releases, or change repository visibility or protections.
+- Install software, dependencies or Roku channels. Deploy to AWS or change cloud resources or data.
+- Contact a Roku, including queries, screenshots, launches and remote commands. Capture microphone audio or change volume.
+- Modify credential or PIN files, saved PIN settings, playback history, ratings or other device data.
+- Delete, relocate or replace project directories. Discard, overwrite or otherwise destroy existing work.
+
+## Git and workspace safeguards
+
+The authoritative upstream is `tkemmerling/signal-and-imagination-roku`. Before Git writes, verify the root, branch, effective fetch and push destinations, and staged, unstaged and untracked changes. Preserve unrelated edits. Use a dedicated branch, stage only approved files and review the full proposed commit for private data. Verify author and committer privacy and use the approved GitHub no-reply identity for public commits. Verify CI and dependency audits before merging and the merged commit before branch deletion.
+
+Follow the [workspace safety guide](docs/workspace-safety.md) before publication. Run the applicable portable, repository and operator checks. Report failures, skipped checks and missing tools separately. Do not automatically repair violations.
+
+## Local secrets and configuration
+
+Use ignored project-local settings and synthetic fixtures. Separate user and test credentials. Never display or log PINs, passwords or tokens, reuse another project's credentials or edit credentials as a test side effect. Use placeholders in examples, redact diagnostics and validate configuration before authorized connected work. Keep captures and configured packages private.
+
+## Release compatibility
+
+Preserve exact media keys, registry formats, authenticated API access and private storage. Require an approved migration and recovery plan for registry changes. Maintain configuration and metadata compatibility where possible. Keep release documentation and versions aligned. Publish source-only Developer Previews unless a different distribution is authorized. Distinguish simulations, hardware evidence and independent installation tests. Disclose outstanding limitations in release notes.
+
 ## Project management and issue tracking
 
 Use [GitHub Issues](https://github.com/tkemmerling/signal-and-imagination-roku/issues) for bugs, feature requests, tests and maintenance. Use the project board for status and milestones for release targets. See [the reporting guide](README.md#issues-and-feature-requests).

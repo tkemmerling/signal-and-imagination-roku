@@ -18,6 +18,18 @@ credentials
 secrets.json
 *-token.txt
 
+# Test credentials and local lab settings
+test_pin.txt
+test-password.txt
+test-token.txt
+/test-config.json
+/lab-config.json
+
+# Private development and verification artifacts
+/.private/
+/.lab/
+/artifacts-local/
+
 # Packages, captures and generated data
 *.zip
 *.pkg
